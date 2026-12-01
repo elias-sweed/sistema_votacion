@@ -400,18 +400,24 @@ export default function VotingKioskPage() {
         <p className="relative mt-4 text-center text-2xl font-bold drop-shadow-lg sm:text-3xl">
           {selectedCandidate.nombre}
         </p>
-        {message && <p className="relative mt-2 max-w-md text-center text-sm text-rose-200">{message}</p>}
-        <div className="relative mt-6 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
-          <button type="button" onClick={cancelConfirmation} className="kiosk-button-secondary">
-            No, elegir otro
+        {message && <p className="relative mt-3 max-w-xl text-center text-base text-rose-200">{message}</p>}
+        <div className="relative mt-8 flex w-full max-w-3xl flex-col gap-4 sm:flex-row sm:items-stretch">
+          <button
+            type="button"
+            onClick={cancelConfirmation}
+            className="flex min-h-20 flex-1 items-center justify-center gap-3 rounded-3xl border-2 border-red-400/70 bg-red-500/15 px-8 py-5 text-2xl font-bold text-red-100 transition hover:bg-red-500/25 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-400/40 active:scale-[0.99] disabled:opacity-60 sm:text-3xl"
+          >
+            <span aria-hidden="true" className="text-4xl leading-none sm:text-5xl">❌</span>
+            <span>No</span>
           </button>
           <button
             type="button"
             disabled={submitting || !enLinea}
             onClick={() => void submitVote()}
-            className="kiosk-button-primary"
+            className="flex min-h-20 flex-[1.4] items-center justify-center gap-3 rounded-3xl border-2 border-emerald-300/70 bg-emerald-500 px-8 py-5 text-2xl font-bold text-emerald-950 shadow-[0_18px_50px_-20px_rgba(16,185,129,0.9)] transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:text-3xl"
           >
-            {submitting ? 'Guardando…' : 'Sí, confirmar'}
+            <span aria-hidden="true" className="text-4xl leading-none sm:text-5xl">✅</span>
+            <span>{submitting ? 'Guardando…' : 'Sí, confirmar'}</span>
           </button>
         </div>
       </main>

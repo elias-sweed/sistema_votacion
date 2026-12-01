@@ -681,8 +681,12 @@ test('selecting a card shows ElectricBorder, then the candidate photo with yes/n
   assert.match(kiosk, /alt=\{`Foto de \$\{selectedCandidate\.nombre\}`\}/, 'the photo has an accessible label');
   assert.doesNotMatch(kiosk, /bg-slate-950\/65 backdrop-blur-xl/, 'the blurred confirmation dialog was removed');
   assert.doesNotMatch(kiosk, /role=\"dialog\"/, 'no modal dialog remains');
-  assert.match(kiosk, />\s*No, elegir otro\s*</, 'cancel is available');
-  assert.match(kiosk, />\s*\{submitting \? 'Guardando…' : 'Sí, confirmar'\}\s*</, 'confirm button');
+  assert.match(kiosk, />\s*<span>No<\/span>\s*</, 'cancel is simplified');
+  assert.match(kiosk, />\s*<span>\{submitting \? 'Guardando…' : 'Sí, confirmar'\}<\/span>\s*</, 'confirm button');
+  assert.match(kiosk, /❌/, 'cancel has red cross emoji');
+  assert.match(kiosk, /✅/, 'confirm has green check emoji');
+  assert.match(kiosk, /border-red-400\/70 bg-red-500\/15/, 'cancel is visibly red');
+  assert.match(kiosk, /bg-emerald-500[\s\S]*?text-emerald-950/, 'confirm is visibly green');
   assert.match(border, /MAX_DPR = 1\.25/, 'DPR is capped for old machines');
   assert.match(border, /PIXEL_BUDGET = 1\.2e6/, 'render surface is capped for old machines');
   assert.match(border, /if \(pointerEnabled\)/, 'unused pointer listeners are skipped');
