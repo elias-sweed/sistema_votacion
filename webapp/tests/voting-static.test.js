@@ -387,6 +387,15 @@ test('a student who already voted cannot vote again', () => {
   assert.match(migracionVotoUnico, /v_quedo_marcado is not true/, 'persisted state is verified');
   assert.match(migracionVotoUnico, /'P0004'/, 'duplicate vote error code');
   assert.match(migracionVotoUnico, /not found or not v_conf\.eleccion_abierta/, 'no configuration means closed');
+
+  const resetVotos = readFileSync(
+    new URL('../supabase/migrations/024_reset_ha_votado_al_borrar_votos.sql', import.meta.url),
+    'utf8'
+  );
+  assert.match(resetVotos, /delete from public\.votos where true;/, 'deleting votes clears the vote table');
+  assert.match(resetVotos, /update public\.votantes set ha_votado = false where ha_votado = true;/, 'deleting votes reopens the roster');
+  assert.match(resetVotos, /elsif v_tabla = 'candidatos' then[\s\S]*?set ha_votado = false/, 'deleting candidates resets voting status');
+  assert.match(resetVotos, /elsif v_tabla = 'mesas' then[\s\S]*?set ha_votado = false/, 'deleting mesas resets voting status');
 });
 
 test('Excel import keeps every row: invalid ones go to a separate review list', () => {
@@ -808,6 +817,9 @@ test('votes cast and voters who voted are always the same number', () => {
   assert.match(resultadosPage, /totalPendientes: Math\.max\(totalVotantes - totalVotos, 0\)/);
   assert.match(resultadosPage, /participacion: porcentaje\(totalVotos, totalVotantes\)/);
   assert.doesNotMatch(resultadosPage, /totalVotaron: numero\(est\.total_votaron\)/, 'ha_votado cannot contradict the count');
+  assert.match(resultadosPage, /const primerError = resultados\.error \?\? candidatos\.error/, 'stats RPC cannot block the count');
+  assert.match(resultadosPage, /estadisticas\.error \? \{\} : \(estadisticas\.data\?\.\[0\] \?\? \{\}\)/, 'stats degrade to zeros');
+  assert.match(resultadosPage, /configuracion\.error \? \{\} : \(configuracion\.data \?\? \{\}\)/, 'config degrades gracefully');
 
   const consistencia = readFileSync(
     new URL('../supabase/migrations/023_resultados_consistencia.sql', import.meta.url),

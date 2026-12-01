@@ -138,7 +138,10 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
       supabase.from('configuracion').select('titulo, centro, eleccion_abierta').eq('id', 1).maybeSingle()
     ])
 
-    const primerError = resultados.error ?? candidatos.error ?? estadisticas.error ?? configuracion.error
+    // Solo el conteo y los candidatos son imprescindibles. Si la RPC de
+    // estadísticas o la configuración fallan, se muestra el conteo igualmente
+    // en vez de dejar en pantalla los datos guardados en el cache.
+    const primerError = resultados.error ?? candidatos.error
     if (primerError) {
       setError(mensajeDeError(primerError, 'No se pudieron cargar los resultados.'))
       setCargando(false)
@@ -158,8 +161,8 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
       activos[fila.id] = fila.activo
     }
 
-    const est = (estadisticas.data?.[0] ?? {}) as EstadisticasRpc
-    const conf = (configuracion.data ?? {}) as {
+    const est = (estadisticas.error ? {} : (estadisticas.data?.[0] ?? {})) as EstadisticasRpc
+    const conf = (configuracion.error ? {} : (configuracion.data ?? {})) as {
       titulo?: string
       centro?: string
       eleccion_abierta?: boolean

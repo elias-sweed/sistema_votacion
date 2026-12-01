@@ -297,7 +297,7 @@ export default function ConfiguracionPage({ posicionDock, onPosicionDockChange }
         const mensajes = {
           votos: {
             title: 'Votos eliminados',
-            description: 'Se borraron todos los votos registrados.',
+            description: 'Se borraron todos los votos y el padrón quedó listo para volver a votar.',
           },
           votantes: {
             title: 'Votantes eliminados',
