@@ -26,6 +26,8 @@ type Props = {
   participacion: number
   mesas: ActaMesa[]
   hayEmpate: boolean
+  blancoPrimero?: boolean
+  sinGanadorReal?: boolean
 }
 
 const NEGRO = '#111111'
@@ -66,7 +68,9 @@ export default function ActaImprimible({
   totalPendientes,
   participacion,
   mesas,
-  hayEmpate
+  hayEmpate,
+  blancoPrimero = false,
+  sinGanadorReal = false
 }: Props) {
   const nombreEleccion = titulo.trim() || 'Elección de Municipios Escolares'
   const nombreCentro = centro.trim() || 'I.E. Jimenez Pimentel'
@@ -162,12 +166,24 @@ export default function ActaImprimible({
         </p>
       </section>
 
-      {hayEmpate && (
+      {blancoPrimero && (
         <p style={{ margin: '4mm 0 0', border: BORDE, padding: '3mm 4mm', fontSize: '9pt', lineHeight: 1.5 }}>
-          <strong>Observación:</strong> existe empate en el primer lugar. El acta refleja el conteo sin
-          declarar un ganador único hasta que se resuelva el desempate.
+          <strong>Observación:</strong> el voto en blanco obtuvo la mayor cantidad de votos. Se contabiliza en el
+          total, pero no elige a un candidato; el primer lugar corresponde al candidato real con más votos.
         </p>
       )}
+
+      {sinGanadorReal ? (
+        <p style={{ margin: '4mm 0 0', border: BORDE, padding: '3mm 4mm', fontSize: '9pt', lineHeight: 1.5 }}>
+          <strong>Observación:</strong> no hay candidatos reales con votos. El voto en blanco se contabiliza, pero no
+          elige a un candidato.
+        </p>
+      ) : hayEmpate ? (
+        <p style={{ margin: '4mm 0 0', border: BORDE, padding: '3mm 4mm', fontSize: '9pt', lineHeight: 1.5 }}>
+          <strong>Observación:</strong> existe empate en el primer lugar entre candidatos reales. El acta refleja el
+          conteo sin declarar un ganador único hasta que se resuelva el desempate.
+        </p>
+      ) : null}
 
       {mesas.length > 0 && (
         <section style={{ marginTop: '5mm' }}>

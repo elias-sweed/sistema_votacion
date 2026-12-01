@@ -8,6 +8,7 @@ import UserIcon from '@hugeicons/core-free-icons/UserIcon'
 import { supabase } from '../../lib/supabase'
 import { mensajeDeError } from '../../lib/supabaseErrors'
 import { CLAVES_CACHE, guardarCache, leerCache } from '../../lib/panelCache'
+import { esVotoBlanco } from '../../lib/votoBlanco'
 import { ResultadosSkeleton } from '../panel/PanelSkeletons'
 import { SectionHeader } from '../../components/ui/SectionHeader'
 import { AdminCard } from '../../components/ui/AdminCard'
@@ -243,9 +244,22 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
   const hayCandidatos = resultados.length > 0
   const hayVotos = totalVotos > 0
   const ordenados = resultados
-  const lider = hayVotos && ordenados[0] ? ordenados[0] : null
-  const empate = hayVotos && ordenados.length > 1 && ordenados[0].votos === ordenados[1].votos
-  const podio = ordenados.slice(0, 3)
+
+  // El voto en blanco se contabiliza, pero no compite por el primer lugar.
+  const candidatosReales = ordenados.filter((r) => !esVotoBlanco(r.id))
+  const lider = hayVotos ? (candidatosReales[0] ?? null) : null
+  const empate =
+    hayVotos &&
+    candidatosReales.length > 1 &&
+    candidatosReales[0].votos === candidatosReales[1].votos &&
+    candidatosReales[0].votos > 0
+  const blancoPrimero =
+    hayVotos &&
+    ordenados[0] !== undefined &&
+    esVotoBlanco(ordenados[0].id) &&
+    (lider?.votos ?? 0) < ordenados[0].votos
+  const sinGanadorReal = hayVotos && lider !== null && lider.votos === 0
+  const podio = candidatosReales.slice(0, 3)
   const ordenPodio = podio.length === 3 ? [1, 0, 2] : podio.map((_, indice) => indice)
   const ultimaActualizacion = datos
     ? new Date(datos.actualizadoEn).toLocaleTimeString('es-PE', {
@@ -385,12 +399,19 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
             </div>
           )}
 
+          {blancoPrimero && (
+            <div className="rounded-2xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3 text-sm text-amber-100/90">
+              El voto en blanco obtuvo la mayor cantidad de votos, pero no elige a un candidato. El primer lugar se
+              asigna al candidato real con más votos.
+            </div>
+          )}
+
           {hayVotos && (
             <div className="grid gap-4 sm:grid-cols-3">
               {ordenPodio.map((indice) => {
                 const candidato = podio[indice]
                 if (!candidato) return null
-                const esPrimero = indice === 0 && !empate
+                const esPrimero = indice === 0 && !empate && !sinGanadorReal
                 return (
                   <div
                     key={candidato.id}
@@ -409,7 +430,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
                       {indice === 0 && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
                           <HugeiconsIcon icon={TrophyIcon} size={12} strokeWidth={2} />
-                          {empate ? 'Empate' : 'Primer lugar'}
+                          {sinGanadorReal ? 'Sin votos' : empate ? 'Empate' : 'Primer lugar'}
                         </span>
                       )}
                     </div>
@@ -495,12 +516,16 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
               })}
             </ul>
 
-            {empate && (
+            {sinGanadorReal ? (
               <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3.5 py-2.5 text-xs text-amber-100/85">
-                Hay un empate en el primer lugar. El acta debe reflejar el conteo sin declarar un
+                No hay candidatos reales con votos. El voto en blanco se contabiliza, pero no elige a un candidato.
+              </p>
+            ) : empate ? (
+              <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3.5 py-2.5 text-xs text-amber-100/85">
+                Hay un empate en el primer lugar entre candidatos reales. El acta debe reflejar el conteo sin declarar un
                 ganador único hasta resolverse el desempate.
               </p>
-            )}
+            ) : null}
           </AdminCard>
 
           <AdminCard>
@@ -581,6 +606,8 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
           participacion={datos.participacion}
           mesas={mesas}
           hayEmpate={empate}
+          blancoPrimero={blancoPrimero}
+          sinGanadorReal={sinGanadorReal}
         />
       )}
     </RevealSection>

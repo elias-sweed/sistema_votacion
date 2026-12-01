@@ -553,6 +553,8 @@ test('the printable acta is a formal document with the I.E. logo', () => {
   assert.match(resultadosPage, /resultados=\{ordenados\}/, 'the final count is passed');
   assert.match(resultadosPage, /mesas=\{mesas\}/, 'the per-table count is passed');
   assert.match(resultadosPage, /hayEmpate=\{empate\}/, 'ties are reported without a winner');
+  assert.match(resultadosPage, /blancoPrimero=\{blancoPrimero\}/, 'blank vote does not win');
+  assert.match(resultadosPage, /sinGanadorReal=\{sinGanadorReal\}/, 'blank-only results have no real winner');
   assert.doesNotMatch(resultadosPage, /<header style=\{\{ textAlign: 'center'/, 'the old compact acta is gone');
 
   assert.match(acta, /import logoIE from '\.\.\/\.\.\/assets\/logo\.png'/, 'the I.E. logo is a bundled asset');
@@ -566,6 +568,8 @@ test('the printable acta is a formal document with the I.E. logo', () => {
   assert.match(acta, /Firma del presidente de mesa/, 'signature lines are included');
   assert.match(acta, /Firma del secretario de mesa/, 'both authorities sign');
   assert.match(acta, /Observación[\s\S]*?empate/, 'a tie is recorded as an observation');
+  assert.match(acta, /voto en blanco obtuvo la mayor cantidad de votos[\s\S]*?no elige a un candidato/, 'blank vote cannot win the acta');
+  assert.match(acta, /no hay candidatos reales con votos/, 'blank-only case is documented');
 
   assert.match(estilos, /@page[\s\S]*?size: A4/, 'the document prints on A4');
   assert.match(estilos, /print-color-adjust: exact/, 'the logo colours survive printing');
