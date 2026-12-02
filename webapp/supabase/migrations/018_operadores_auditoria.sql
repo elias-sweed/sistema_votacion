@@ -245,8 +245,16 @@ security definer
 set search_path = pg_catalog, public
 as $$
 begin
+  -- Permitir: admin fijo O cualquier usuario con raw_app_meta_data.role = 'operador'
   if not public.es_admin_uuid() then
-    raise exception 'Acceso denegado: se requiere rol de administrador' using errcode = 'P0008';
+    -- Verificamos el rol en raw_app_meta_data en lugar de exigir es_admin_uuid()
+    select lower(coalesce(u.raw_app_meta_data ->> 'role', '')) into strict 'operador'
+    from auth.users u
+    where u.id = auth.uid();
+
+    if not found then
+      raise exception 'Acceso denegado: se requiere rol de administrador o operador' using errcode = 'P0008';
+    end if;
   end if;
 
   return query
