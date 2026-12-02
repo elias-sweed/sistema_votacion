@@ -109,7 +109,7 @@ export default function AuditoriaPage() {
       {movimientos.length > 0 && (
         <AdminCard className="overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-xs">
+            <table className="w-full min-w-160 text-left text-xs">
               <thead className="bg-white/4 text-[10px] uppercase tracking-[0.12em] text-slate-500]">
                 <tr>
                   <th className="px-4 py-3 font-medium">#</th>
