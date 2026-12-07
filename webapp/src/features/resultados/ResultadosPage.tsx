@@ -17,7 +17,6 @@ import { Badge } from '../../components/ui/Badge'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { StatCard } from '../../components/ui/StatCard'
 import { RevealSection } from '../../components/ui/RevealSection'
-import ActaImprimible from './ActaImprimible'
 
 type VistaDestino = 'candidatos' | 'mesas' | 'configuracion'
 
