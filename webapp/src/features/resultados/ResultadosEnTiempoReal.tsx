@@ -127,7 +127,7 @@ export default function ResultadosEnTiempoReal({
 
   const Barras = () => (
     <div
-      className="relative h-[360px] w-full rounded-lg overflow-hidden bg-white shadow-sm"
+      className="relative h-90 w-full rounded-lg overflow-hidden bg-white shadow-sm"
       style={{
         border: '1px solid #e2e8f0',
       }}

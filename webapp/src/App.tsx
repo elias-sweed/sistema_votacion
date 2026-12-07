@@ -15,6 +15,7 @@ import AccessDeniedPage from './features/auth/AccessDeniedPage'
 import LoginPage from './features/auth/LoginPage'
 import PanelPage from './features/panel/PanelPage'
 import VotingKioskPage from './features/voting/VotingKioskPage'
+import ResultadosPublicoPage from './features/resultados/ResultadosPublicoPage'
 
 type PanelGateProps = {
   puedeEntrar: boolean
@@ -83,6 +84,7 @@ export default function App() {
               <Routes>
                 <Route path="/votar/:token" element={<VotingKioskPage />} />
                 <Route path="/votar" element={<VotingKioskPage />} />
+                <Route path="/resultados-publicos" element={<ResultadosPublicoPage onNavigate={() => {}} />} />
                 <Route
                   path="/login"
                   element={
