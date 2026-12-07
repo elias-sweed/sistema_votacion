@@ -305,6 +305,14 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
                 Ir a Candidatos
               </span>
             </AdminButton>
+            <AdminButton
+              variant="secondary"
+              size="sm"
+              onClick={() => { window.location.href = '/resultados-publicos'; }}
+              className="relative flex items-center gap-1"
+            >
+              <span className="text-xs font-medium text-slate-300">Público</span>
+            </AdminButton>
           </>
         }
       />
