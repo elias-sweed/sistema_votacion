@@ -22,7 +22,6 @@ export type Vista =
   | 'mesas'
   | 'padron'
   | 'resultados'
-  | 'resultados_publico'
   | 'configuracion'
   | 'auditoria'
   | 'operadores'
@@ -43,7 +42,6 @@ const ITEMS: Array<{ vista: Vista; label: string; icon: typeof UserGroupIcon }> 
   { vista: 'mesas', label: 'Mesa', icon: Table01Icon },
   { vista: 'padron', label: 'Padrón', icon: IdCardIcon },
   { vista: 'resultados', label: 'Resultados', icon: ChartBarBigIcon },
-  { vista: 'resultados_publico', label: 'Resultados Públicos', icon: ChartBarBigIcon },
   { vista: 'configuracion', label: 'Configuración', icon: Settings01Icon },
   { vista: 'auditoria', label: 'Auditoría', icon: Shield01Icon },
   { vista: 'operadores', label: 'Operadores', icon: UserAdd01Icon }
