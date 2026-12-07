@@ -244,10 +244,6 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
     .slice()
     .sort((a, b) => numero(b.total) - numero(a.total) || a.mesa_nombre.localeCompare(b.mesa_nombre))
 
-  const mesasOrdenadas = (datos?.porMesa ?? [])
-    .slice()
-    .sort((a, b) => numero(b.total) - numero(a.total) || a.mesa_nombre.localeCompare(b.mesa_nombre))
-
   return (
     <RevealSection className="space-y-6">
       <SectionHeader
