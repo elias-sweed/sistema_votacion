@@ -95,6 +95,28 @@ function formatearPorcentaje(valor: number): string {
   return valor.toLocaleString('es-PE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 }
 
+function Avatar({
+  nombre,
+  fotoUrl,
+  className = 'h-10 w-10'
+}: {
+  nombre: string
+  fotoUrl: string | null
+  className?: string
+}) {
+  return (
+    <div className={`relative shrink-0 overflow-hidden rounded-xl border border-white/10 bg-black/25 ${className}`}>
+      {fotoUrl ? (
+        <img src={fotoUrl} alt={nombre} className="h-full w-full object-cover" />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-blue-500 via-blue-800 to-[#050a1a]">
+          <span className="text-sm font-bold text-white/90">{iniciales(nombre) || '?'}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
   const [datosIniciales] = useState(() => leerCache<Datos>(CLAVES_CACHE.resultados))
   const [datos, setDatos] = useState<Datos | null>(datosIniciales)
@@ -288,7 +310,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-300">
             <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -341,7 +363,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
             }
           />
         </AdminCard>
-      } : (
+      ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
@@ -370,7 +392,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
           </div>
 
           {!hayVotos && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-100/85">
+            <div className="flex items-start gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/6 px-4 py-3 text-sm text-amber-100/85">
               <HugeiconsIcon icon={ChartBarBigIcon} size={18} strokeWidth={1.7} className="mt-0.5 shrink-0" />
               <p>
                 Todavía no hay votos registrados. Cuando los kioscos empiecen a votar verás el conteo
@@ -398,13 +420,13 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
                     key={candidato.id}
                     className={`relative overflow-hidden rounded-3xl border p-5 backdrop-blur-xl ${
                       esPrimero
-                        ? 'border-amber-400/40 bg-gradient-to-br from-amber-400/[0.12] via-white/[0.04] to-transparent'
-                        : 'border-white/10 bg-white/[0.04]'
+                        ? 'border-amber-400/40 bg-linear-to-br from-amber-400/12 via-white/4 to-transparent'
+                        : 'border-white/10 bg-white/4'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold text-slate-900 ${MEDALLAS[indice] ?? MEDALLAS[2]}`}
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-full bg-linear-to-br text-xs font-bold text-slate-900 ${MEDALLAS[indice] ?? MEDALLAS[2]}`}
                       >
                         {indice + 1}
                       </span>
@@ -461,8 +483,8 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
                     key={candidato.id}
                     className={`rounded-2xl border px-4 py-3 ${
                       esLider
-                        ? 'border-blue-400/40 bg-blue-500/[0.08]'
-                        : 'border-white/10 bg-white/[0.03]'
+                        ? 'border-blue-400/40 bg-blue-500/8'
+                        : 'border-white/10 bg-white/3'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -476,12 +498,12 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
                           {esLider && <Badge variant="info">Líder</Badge>}
                           {!activo && <Badge>Inactivo</Badge>}
                         </div>
-                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
+                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/6">
                           <div
                             className={`h-full rounded-full transition-[width] duration-500 ${
                               esLider
-                                ? 'bg-gradient-to-r from-blue-400 to-sky-300'
-                                : 'bg-gradient-to-r from-slate-500 to-slate-400'
+                                ? 'bg-linear-to-r from-blue-400 to-sky-300'
+                                : 'bg-linear-to-r from-slate-500 to-slate-400'
                             }`}
                             style={{ width: `${Math.max(pct, hayVotos ? 0.6 : 0)}%` }}
                           />
@@ -497,7 +519,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
               })}
             </ul>
           </AdminCard>
-        </AdminCard>
+        </>
       )}
 
       {/* Participación por mesa */}
@@ -537,9 +559,9 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-white">{mesa.mesa_nombre}</p>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06] sm:hidden">
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/6 sm:hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-blue-400 to-sky-300"
+                          className="h-full rounded-full bg-linear-to-r from-blue-400 to-sky-300"
                           style={{ width: `${Math.max(compartido, votos > 0 ? 0.6 : 0)}%` }}
                         />
                       </div>
@@ -558,8 +580,8 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
                 )
               })}
             </ul>
-          </div>
-        </AdminCard>
+          </>
+        )}
       </AdminCard>
     </RevealSection>
   )
