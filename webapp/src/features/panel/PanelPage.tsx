@@ -19,6 +19,7 @@ import MesasPage from '../mesas/MesasPage'
 import OperadoresPage from '../operadores/OperadoresPage'
 import PadronPage from '../padron/PadronPage'
 import ResultadosPage from '../resultados/ResultadosPage'
+import ResultadosPublicoPage from '../resultados/ResultadosPublicoPage'
 
 const SUBTITULOS: Record<Vista, string> = {
   inicio: 'Estado general del proceso electoral.',
@@ -26,6 +27,7 @@ const SUBTITULOS: Record<Vista, string> = {
   mesas: 'Un solo enlace para toda la votación.',
   padron: 'Agrega una persona, importa el Excel o revisa el padrón cargado.',
   resultados: 'Sigue el conteo de votos y la participación en vivo.',
+  resultados_publico: 'Resultados visibles para el público general (kioscos).',
   configuracion: 'Estado de la elección, seguridad y zona peligrosa.',
   auditoria: 'Movimientos realizados por los operadores.',
   operadores: 'Cuentas con acceso limitado al panel.'
@@ -36,6 +38,7 @@ const VISTA_POR_SECCION: Record<string, Vista> = {
   mesas: 'mesas',
   padron: 'padron',
   resultados: 'resultados',
+  resultados_publico: 'resultados_publico',
   configuracion: 'configuracion',
   auditoria: 'auditoria',
   operadores: 'operadores'
@@ -47,6 +50,7 @@ const BREADCRUMB: Record<Vista, string> = {
   mesas: 'Panel > Mesa principal',
   padron: 'Panel > Padrón',
   resultados: 'Panel > Resultados',
+  resultados_publico: 'Panel > Resultados Públicos',
   configuracion: 'Panel > Configuración',
   auditoria: 'Panel > Auditoría',
   operadores: 'Panel > Operadores'
@@ -209,6 +213,7 @@ export default function PanelPage() {
             {vista === 'mesas' && <MesasPage rol={rol} />}
             {vista === 'padron' && <PadronPage />}
             {vista === 'resultados' && rol === 'admin' && <ResultadosPage onNavigate={setVista} />}
+            {vista === 'resultados_publico' && <ResultadosPublicoPage /> }
             {vista === 'configuracion' && rol === 'admin' && (
               <ConfiguracionPage
                 posicionDock={posicionDock}

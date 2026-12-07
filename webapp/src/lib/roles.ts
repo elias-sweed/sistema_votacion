@@ -13,6 +13,7 @@ export type SeccionPanel =
   | 'mesas'
   | 'padron'
   | 'resultados'
+  | 'resultados_publico'
   | 'configuracion'
   | 'auditoria'
   | 'operadores'
@@ -24,6 +25,7 @@ export const SECCIONES_POR_ROL: Record<RolPanel, readonly SeccionPanel[]> = {
     'mesas',
     'padron',
     'resultados',
+    'resultados_publico',
     'configuracion',
     'auditoria',
     'operadores',
