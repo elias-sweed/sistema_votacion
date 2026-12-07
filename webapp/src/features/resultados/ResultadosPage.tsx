@@ -18,6 +18,8 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { StatCard } from '../../components/ui/StatCard'
 import { RevealSection } from '../../components/ui/RevealSection'
 import ActaImprimible from './ActaImprimible'
+import MagicBento from '../../components/MagicBento'
+import type { MagicBentoItem } from '../../components/MagicBento'
 
 type VistaDestino = 'candidatos' | 'mesas' | 'configuracion'
 
@@ -64,6 +66,123 @@ type ResultadosPageProps = {
   onNavigate: (vista: VistaDestino) => void
 }
 
+// ===================== MAGICBENTO ITEMS PARA RESULTADOS =====================
+type MagicBentoResultado = MagicBentoItem & {
+  votos: number
+  porcentaje: number
+}
+
+// Configuración MagicBento para resultados electorales
+const magicBentoConfig = {
+  columns: 4,
+  rowHeight: 200,
+  gap: 12,
+  radius: 20,
+  enableBorderGlow: true,
+  enableSpotlight: true,
+  spotlightRadius: 300,
+  clickEffect: true,
+  enableStars: false,
+  particleCount: 24,
+  enableTilt: false,
+  enableMagnetism: false,
+  textAutoHide: true,
+  intro: true,
+} as const
+
+// Íconos por defecto para candidatos sin foto
+const DEFAULT_ICON = (
+  <HugeiconsIcon icon={UserIcon} size={20} strokeWidth={1.8} className="text-slate-400" />
+)
+
+// Crear ítems MagicBento a partir de los resultados
+function crearItemsMagicBento(resultados: Resultado[], totalVotos: number): MagicBentoResultado[] {
+  return resultados
+    .sort((a, b) => b.votos - a.votos || a.nombre.localeCompare(b.nombre))
+    .slice(0, 16) // Máximo 16 tarjetas (4 columnas × 4 filas)
+    .map((resultado, indice) => {
+      const pct = ((resultado.votos / totalVotos) * 100).toFixed(1)
+      return {
+        id: resultado.id,
+        label: resultado.nombre,
+        title: `${resultado.votos} votos`,
+        description: `${pct}% del total`,
+        icon: resultado.foto_url ? (
+          <img
+            src={resultado.foto_url}
+            alt={resultado.nombre}
+            className="h-6 w-6 object-cover rounded"
+          />
+        ) : (
+          DEFAULT_ICON
+        ),
+        visual: 'dashboard',
+        colSpan: 1,
+        rowSpan: 1,
+        // Datos adicionales para personalización
+        _votos: resultado.votos,
+        _porcentaje: parseFloat(pct),
+      }
+    })
+}
+
+// ===================== COMPONENTES AUXILIARES =====================
+
+function Avatar({
+  nombre,
+  fotoUrl,
+  className = 'h-10 w-10',
+}: {
+  nombre: string
+  fotoUrl: string | null
+  className?: string
+}) {
+  return (
+    <div className={`relative shrink-0 overflow-hidden rounded-xl border border-white/10 bg-black/25 ${className}`}>
+      {fotoUrl ? (
+        <img src={fotoUrl} alt={nombre} className="h-full w-full object-cover" />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-blue-500 via-blue-800 to-[#050a1a]">
+          <span className="text-sm font-bold text-white/90">{nombre ? nombre.split(' ')[0][0] + (nombre.split(' ').length > 1 ? nombre.split(' ')[1][0] : '') : '?'}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Componente tarjeta individual para MagicBento
+function MagicBentoResultadoCard({ item }: { item: MagicBentoResultado }) {
+  const { _votos, _porcentaje, ...props } = item
+  return (
+    <div>
+      <div className="p-4">
+        <div className="flex items-center gap-3 mb-3">
+          {item.icon}
+          <div className="flex-1 min-w-0">
+            <p className="truncate text-sm font-semibold text-white">{item.label}</p>
+            <p className="text-xs text-slate-400">{item.description}</p>
+          </div>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+          <div
+            className="h-full rounded-full transition-[width] duration-500"
+            style={{ width: `${_porcentaje}%` }}
+          />
+        </div>
+        <p className="mt-2 text-xs text-right">
+          {_votos} {_votos === 1 ? 'voto' : 'votos'}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+// ===================== PÁGINA PRINCIPAL =====================
+
+type ResultadosPageProps = {
+  onNavigate: (vista: VistaDestino) => void
+}
+
 const INTERVALO_SONDEO_MS = 20000
 const ESPERA_REALTIME_MS = 1200
 const MEDALLAS = [
@@ -93,28 +212,6 @@ function porcentaje(valor: number, total: number): number {
 
 function formatearPorcentaje(valor: number): string {
   return valor.toLocaleString('es-PE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-}
-
-function Avatar({
-  nombre,
-  fotoUrl,
-  className = 'h-10 w-10'
-}: {
-  nombre: string
-  fotoUrl: string | null
-  className?: string
-}) {
-  return (
-    <div className={`relative shrink-0 overflow-hidden rounded-xl border border-white/10 bg-black/25 ${className}`}>
-      {fotoUrl ? (
-        <img src={fotoUrl} alt={nombre} className="h-full w-full object-cover" />
-      ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-blue-500 via-blue-800 to-[#050a1a]">
-          <span className="text-sm font-bold text-white/90">{iniciales(nombre) || '?'}</span>
-        </div>
-      )}
-    </div>
-  )
 }
 
 export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
@@ -170,7 +267,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
     }
 
     // Una papeleta equivaldrá a un elector que votó. Los agregados del panel
-    // salen todos del conteo de votos para que "Votos emitidos" y "Votaron"
+    // salen todos del conteo de votos para que "Votos emitidos" y "Votados"
     // nunca se contradigan, incluso si ha_votado quedó desincronizado.
     const totalVotos = filas.reduce((suma, fila) => suma + fila.votos, 0)
     const totalVotantes = numero(est.total_votantes)
@@ -231,6 +328,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
     const alVolver = () => {
       if (document.visibilityState === 'visible') void cargar(true)
     }
+
     document.addEventListener('visibilitychange', alVolver)
 
     return () => {
@@ -273,6 +371,9 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
     .slice()
     .sort((a, b) => numero(b.total) - numero(a.total) || a.mesa_nombre.localeCompare(b.mesa_nombre))
 
+  // === Crear ítems MagicBento ===
+  const itemsMagicBento = crearItemsMagicBento(resultados, totalVotos)
+
   return (
     <RevealSection className="space-y-6">
       <SectionHeader
@@ -302,6 +403,17 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
                 Acta PDF
               </span>
             </AdminButton>
+            <AdminButton
+              variant="secondary"
+              size="sm"
+              onClick={() => onNavigate('candidatos')}
+              disabled={actualizando}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <HugeiconsIcon icon={UserIcon} size={14} strokeWidth={1.8} />
+                Ir a Candidatos
+              </span>
+            </AdminButton>
           </>
         }
       />
@@ -313,12 +425,11 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
               {enVivo && (
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               )}
-              <span className={`relative inline-flex h-2 w-2 rounded-full ${enVivo ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </span>
-            {enVivo ? 'En vivo' : 'Actualización automática'}
+            <span className={`relative inline-flex h-2 w-2 rounded-full ${enVivo ? 'bg-emerald-400' : 'bg-amber-400'}`} />
           </span>
           <span className="text-xs text-slate-500">
-            {enVivo ? 'Conectado a Supabase Realtime' : `Sondeo cada ${INTERVALO_SONDEO_MS / 1000} s`}
+            {enVivo ? 'En vivo' : `Actualización automática cada ${INTERVALO_SONDEO_MS / 1000} s`}
           </span>
           {ultimaActualizacion && (
             <span className="text-xs text-slate-500">Última actualización: {ultimaActualizacion}</span>
@@ -360,7 +471,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
             }
           />
         </AdminCard>
-      ) : (
+      } : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
@@ -390,7 +501,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
 
           {!hayVotos && (
             <div className="flex items-start gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-100/85">
-              <HugeiconsIcon icon={ChartBarBigIcon} size={18} strokeWidth={1.8} className="mt-0.5 shrink-0" />
+              <HugeiconsIcon icon={ChartBarBigIcon} size={18} strokeWidth={1.7} className="mt-0.5 shrink-0" />
               <p>
                 Todavía no hay votos registrados. Cuando los kioscos empiecen a votar verás el conteo
                 actualizarse automáticamente.
@@ -515,101 +626,104 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
                 )
               })}
             </ul>
-
-            {sinGanadorReal ? (
-              <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3.5 py-2.5 text-xs text-amber-100/85">
-                No hay candidatos reales con votos. El voto en blanco se contabiliza, pero no elige a un candidato.
-              </p>
-            ) : empate ? (
-              <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3.5 py-2.5 text-xs text-amber-100/85">
-                Hay un empate en el primer lugar entre candidatos reales. El acta debe reflejar el conteo sin declarar un
-                ganador único hasta resolverse el desempate.
-              </p>
-            ) : null}
           </AdminCard>
+        </AdminCard>
+      )}
 
-          <AdminCard>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-semibold text-white">Participación por mesa</h3>
-              <span className="text-xs text-slate-500">{mesas.length} mesas</span>
+      {/* Participación por mesa */}
+      <AdminCard>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-base font-semibold text-white">Participación por mesa</h3>
+          <span className="text-xs text-slate-500">{mesas.length} mesas</span>
+        </div>
+
+        {mesas.length === 0 ? (
+          <EmptyState
+            className="mt-4"
+            icon={<HugeiconsIcon icon={ChartBarBigIcon} size={20} strokeWidth={1.7} />}
+            title="Sin mesas registradas"
+            description="Crea mesas y asigna sus enlaces de kiosco para ver la participación por salón."
+            action={
+              <AdminButton size="sm" variant="secondary" onClick={() => onNavigate('mesas')}>
+                Ir a Mesas
+              </AdminButton>
+            }
+          />
+        ) : (
+          <>
+            <div className="mt-4 hidden grid-cols-[minmax(0,1fr)_90px_110px] gap-3 px-3 text-[10px] uppercase tracking-[0.16em] text-slate-500 sm:grid">
+              <span>Mesa</span>
+              <span className="text-right">Votos</span>
+              <span className="text-right">% del total</span>
             </div>
+            <ul className="mt-2 divide-y divide-white/10">
+              {mesas.map((mesa) => {
+                const votos = numero(mesa.total)
+                const compartido = porcentaje(votos, totalVotos)
+                return (
+                  <li
+                    key={mesa.mesa_id}
+                    className="grid grid-cols-1 gap-1.5 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_90px_110px] sm:items-center sm:gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-white">{mesa.mesa_nombre}</p>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06] sm:hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-blue-400 to-sky-300"
+                          style={{ width: `${Math.max(compartido, votos > 0 ? 0.6 : 0)}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between sm:block sm:text-right">
+                      <span className="text-xs text-slate-500 sm:hidden">Votos</span>
+                      <span className="text-sm font-semibold tabular-nums text-white">{votos}</span>
+                    </div>
+                    <div className="flex items-center justify-between sm:block sm:text-right">
+                      <span className="text-xs text-slate-500 sm:hidden">% del total</span>
+                      <span className="text-sm tabular-nums text-slate-300">
+                        {formatearPorcentaje(compartido)}%
+                      </span>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </AdminCard>
+      </AdminCard>
 
-            {mesas.length === 0 ? (
-              <EmptyState
-                className="mt-4"
-                icon={<HugeiconsIcon icon={ChartBarBigIcon} size={20} strokeWidth={1.7} />}
-                title="Sin mesas registradas"
-                description="Crea mesas y asigna sus enlaces de kiosco para ver la participación por salón."
-                action={
-                  <AdminButton size="sm" variant="secondary" onClick={() => onNavigate('mesas')}>
-                    Ir a Mesas
-                  </AdminButton>
-                }
-              />
-            ) : (
-              <>
-                <div className="mt-4 hidden grid-cols-[minmax(0,1fr)_90px_110px] gap-3 px-3 text-[10px] uppercase tracking-[0.16em] text-slate-500 sm:grid">
-                  <span>Mesa</span>
-                  <span className="text-right">Votos</span>
-                  <span className="text-right">% del total</span>
-                </div>
-                <ul className="mt-2 divide-y divide-white/10">
-                  {mesas.map((mesa) => {
-                    const votos = numero(mesa.total)
-                    const compartido = porcentaje(votos, totalVotos)
-                    return (
-                      <li
-                        key={mesa.mesa_id}
-                        className="grid grid-cols-1 gap-1.5 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_90px_110px] sm:items-center sm:gap-3"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-white">{mesa.mesa_nombre}</p>
-                          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06] sm:hidden">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-blue-400 to-sky-300"
-                              style={{ width: `${Math.max(compartido, votos > 0 ? 0.6 : 0)}%` }}
-                            />
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between sm:block sm:text-right">
-                          <span className="text-xs text-slate-500 sm:hidden">Votos</span>
-                          <span className="text-sm font-semibold tabular-nums text-white">{votos}</span>
-                        </div>
-                        <div className="flex items-center justify-between sm:block sm:text-right">
-                          <span className="text-xs text-slate-500 sm:hidden">% del total</span>
-                          <span className="text-sm tabular-nums text-slate-300">
-                            {formatearPorcentaje(compartido)}%
-                          </span>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </>
-            )}
-          </AdminCard>
-        </>
-      )}
-
-      {/* Documento imprimible: el CSS @media print oculta el resto de la app. */}
-      {datos && hayCandidatos && (
-        <ActaImprimible
-          titulo={datos.titulo}
-          centro={datos.centro}
-          actualizadoEn={datos.actualizadoEn}
-          eleccionAbierta={datos.eleccionAbierta}
-          resultados={ordenados}
-          totalVotos={totalVotos}
-          totalVotantes={datos.totalVotantes}
-          totalVotaron={datos.totalVotaron}
-          totalPendientes={datos.totalPendientes}
-          participacion={datos.participacion}
-          mesas={mesas}
-          hayEmpate={empate}
-          blancoPrimero={blancoPrimero}
-          sinGanadorReal={sinGanadorReal}
-        />
-      )}
+      {/* === SECTION MAGICBENTO === */}
+      <AdminCard>
+        <h3 className="text-base font-semibold text-white">Resultado por candidato (Vista Gráfica)</h3>
+        <span className="text-xs text-slate-500">{itemsMagicBento.length} candidatos en vista gráfica</span>
+        <MagicBento
+          columns={magicBentoConfig.columns}
+          rowHeight={magicBentoConfig.rowHeight}
+          gap={magicBentoConfig.gap}
+          radius={magicBentoConfig.radius}
+          enableBorderGlow={magicBentoConfig.enableBorderGlow}
+          enableSpotlight={magicBentoConfig.enableSpotlight}
+          spotlightRadius={magicBentoConfig.spotlightRadius}
+          clickEffect={magicBentoConfig.clickEffect}
+          enableStars={magicBentoConfig.enableStars}
+          particleCount={magicBentoConfig.particleCount}
+          enableTilt={magicBentoConfig.enableTilt}
+          enableMagnetism={magicBentoConfig.enableMagnetism}
+          textAutoHide={magicBentoConfig.textAutoHide}
+          intro={magicBentoConfig.intro}
+        >
+          {itemsMagicBento.map((item) => (
+            <MagicBento.Item key={item.id} {...item} onClick={() => {/* navegar al detalle */}}>
+              <MagicBentoResultadoCard item={item} />
+            </MagicBento.Item>
+          ))}
+        </MagicBento>
+      </AdminCard>
+      {/* === FIN SECTION MAGICBENTO === */}
     </RevealSection>
   )
 }
+
+// ===================== TIPOS PARA EXPORTAR =====================
+
+export type { Datos, PorMesa, Resultado, ResultadosPageProps }
