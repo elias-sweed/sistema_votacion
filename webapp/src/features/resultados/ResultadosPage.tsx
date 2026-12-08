@@ -17,6 +17,7 @@ import { Badge } from '../../components/ui/Badge'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { StatCard } from '../../components/ui/StatCard'
 import { RevealSection } from '../../components/ui/RevealSection'
+import ActaImprimible from './ActaImprimible'
 
 type VistaDestino = 'candidatos' | 'mesas' | 'configuracion'
 
@@ -238,7 +239,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
   const hayVotos = totalVotos > 0
   const ordenados = resultados
 
-  const candidatosReales = ordenados.filter((r) => !esVotoBlanco(r.id))
+  const candidatosReales = ordenados.filter((r) => !esVotoBlanco(r.id, r.nombre))
   const lider = hayVotos ? (candidatosReales[0] ?? null) : null
   const empate =
     hayVotos &&
@@ -248,7 +249,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
   const blancoPrimero =
     hayVotos &&
     ordenados[0] !== undefined &&
-    esVotoBlanco(ordenados[0].id) &&
+    esVotoBlanco(ordenados[0].id, ordenados[0].nombre) &&
     (lider?.votos ?? 0) < ordenados[0].votos
   const sinGanadorReal = hayVotos && lider !== null && lider.votos === 0
   const podio = candidatosReales.slice(0, 3)
@@ -590,6 +591,25 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
           </>
         )}
       </AdminCard>
+
+      {datos && hayCandidatos && (
+        <ActaImprimible
+          titulo={datos.titulo}
+          centro={datos.centro}
+          actualizadoEn={datos.actualizadoEn}
+          eleccionAbierta={datos.eleccionAbierta}
+          resultados={ordenados}
+          totalVotos={totalVotos}
+          totalVotantes={datos.totalVotantes}
+          totalVotaron={datos.totalVotaron}
+          totalPendientes={datos.totalPendientes}
+          participacion={datos.participacion}
+          mesas={mesas}
+          hayEmpate={empate}
+          blancoPrimero={blancoPrimero}
+          sinGanadorReal={sinGanadorReal}
+        />
+      )}
     </RevealSection>
   )
 }

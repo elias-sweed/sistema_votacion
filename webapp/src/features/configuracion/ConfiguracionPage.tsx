@@ -26,11 +26,20 @@ import { PasswordInput } from '../../components/ui/PasswordInput'
 import { RevealSection } from '../../components/ui/RevealSection'
 import candadoImg from '../../assets/candado.png'
 
+type ModoPantallaPublica = 'en_vivo' | 'final'
+
 type Config = {
   eleccion_abierta: boolean
   titulo: string
   centro: string
   logo_url?: string | null
+  publico_modo?: ModoPantallaPublica
+  publico_mostrar_podio?: boolean
+  publico_mostrar_carrera?: boolean
+  publico_mostrar_participacion?: boolean
+  publico_mostrar_blanco?: boolean
+  publico_mostrar_confeti?: boolean
+  publico_mensaje?: string
 }
 
 const MAX_LOGO_BYTES = 5 * 1024 * 1024
@@ -86,6 +95,53 @@ function comprimirLogo(file: File): Promise<string> {
   })
 }
 
+function esErrorDeColumnasPublicas(mensaje: string): boolean {
+  const texto = mensaje.toLowerCase()
+  return texto.includes('publico_') || texto.includes('schema cache')
+}
+
+function Interruptor({
+  etiqueta,
+  descripcion,
+  activo,
+  onCambiar
+}: {
+  etiqueta: string
+  descripcion?: string
+  activo: boolean
+  onCambiar: (valor: boolean) => void
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={activo}
+      onClick={() => onCambiar(!activo)}
+      className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition ${
+        activo
+          ? 'border-emerald-400/30 bg-emerald-500/10'
+          : 'border-white/10 bg-black/20 hover:bg-white/[0.04]'
+      }`}
+    >
+      <span className="min-w-0">
+        <span className="block text-sm font-medium text-white">{etiqueta}</span>
+        {descripcion && <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{descripcion}</span>}
+      </span>
+      <span
+        className={`relative h-6 w-11 shrink-0 rounded-full transition ${
+          activo ? 'bg-emerald-400' : 'bg-white/15'
+        }`}
+      >
+        <span
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+            activo ? 'translate-x-5' : 'translate-x-0.5'
+          }`}
+        />
+      </span>
+    </button>
+  )
+}
+
 export default function ConfiguracionPage({ posicionDock, onPosicionDockChange }: ConfiguracionPageProps) {
   const toast = useToast()
   const location = useLocation()
@@ -108,6 +164,17 @@ export default function ConfiguracionPage({ posicionDock, onPosicionDockChange }
   const [titulo, setTitulo] = useState(configInicial?.titulo ?? '')
   const [centro, setCentro] = useState(configInicial?.centro ?? '')
   const [logoUrl, setLogoUrl] = useState<string | null>(configInicial?.logo_url ?? null)
+  const [publicoModo, setPublicoModo] = useState<ModoPantallaPublica>(
+    configInicial?.publico_modo === 'final' ? 'final' : 'en_vivo'
+  )
+  const [mostrarPodio, setMostrarPodio] = useState(configInicial?.publico_mostrar_podio !== false)
+  const [mostrarCarrera, setMostrarCarrera] = useState(configInicial?.publico_mostrar_carrera !== false)
+  const [mostrarParticipacion, setMostrarParticipacion] = useState(
+    configInicial?.publico_mostrar_participacion !== false
+  )
+  const [mostrarBlanco, setMostrarBlanco] = useState(configInicial?.publico_mostrar_blanco !== false)
+  const [mostrarConfeti, setMostrarConfeti] = useState(configInicial?.publico_mostrar_confeti !== false)
+  const [publicoMensaje, setPublicoMensaje] = useState(configInicial?.publico_mensaje ?? '')
   const [nombreArchivo, setNombreArchivo] = useState<string | null>(null)
   const [arrastrando, setArrastrando] = useState(false)
   const [cargando, setCargando] = useState(configInicial === null)
@@ -168,6 +235,13 @@ export default function ConfiguracionPage({ posicionDock, onPosicionDockChange }
     setTitulo(fila.titulo)
     setCentro(fila.centro)
     setLogoUrl(fila.logo_url ?? null)
+    setPublicoModo(fila.publico_modo === 'final' ? 'final' : 'en_vivo')
+    setMostrarPodio(fila.publico_mostrar_podio !== false)
+    setMostrarCarrera(fila.publico_mostrar_carrera !== false)
+    setMostrarParticipacion(fila.publico_mostrar_participacion !== false)
+    setMostrarBlanco(fila.publico_mostrar_blanco !== false)
+    setMostrarConfeti(fila.publico_mostrar_confeti !== false)
+    setPublicoMensaje(fila.publico_mensaje ?? '')
     setNombreArchivo(null)
     guardarCache(CLAVES_CACHE.configuracion, fila)
   }
@@ -192,11 +266,34 @@ export default function ConfiguracionPage({ posicionDock, onPosicionDockChange }
       return
     }
 
+    const cambiosBase = { titulo: tituloTrim, centro: centroTrim, logo_url: logoUrl }
+    const cambiosPublicos = {
+      publico_modo: publicoModo,
+      publico_mostrar_podio: mostrarPodio,
+      publico_mostrar_carrera: mostrarCarrera,
+      publico_mostrar_participacion: mostrarParticipacion,
+      publico_mostrar_blanco: mostrarBlanco,
+      publico_mostrar_confeti: mostrarConfeti,
+      publico_mensaje: publicoMensaje.trim().slice(0, 180)
+    }
+
     setGuardando(true)
-    const { error: err } = await supabase
+    let { error: err } = await supabase
       .from('configuracion')
-      .update({ titulo: tituloTrim, centro: centroTrim, logo_url: logoUrl })
+      .update({ ...cambiosBase, ...cambiosPublicos })
       .eq('id', 1)
+
+    // Si la migración 028 aún no está aplicada, guardamos lo básico y
+    // avisamos sin bloquear el resto de la configuración.
+    let soloBase = false
+    if (err && esErrorDeColumnasPublicas(err.message)) {
+      const respaldo = await supabase
+        .from('configuracion')
+        .update(cambiosBase)
+        .eq('id', 1)
+      err = respaldo.error
+      soloBase = !respaldo.error
+    }
     setGuardando(false)
 
     if (err) {
@@ -205,8 +302,28 @@ export default function ConfiguracionPage({ posicionDock, onPosicionDockChange }
       return
     }
 
-    setConfig(current => current ? { ...current, titulo: tituloTrim, centro: centroTrim, logo_url: logoUrl } : current)
-    toast({ title: 'Configuración guardada', description: 'Los kioscos verán los cambios al refrescar.', variant: 'success', duration: 3500 })
+    setTitulo(tituloTrim)
+    setCentro(centroTrim)
+    setPublicoMensaje(publicoMensaje.trim().slice(0, 180))
+
+    if (config) {
+      const siguiente: Config = {
+        ...config,
+        ...cambiosBase,
+        ...(soloBase ? {} : cambiosPublicos)
+      }
+      setConfig(siguiente)
+      guardarCache(CLAVES_CACHE.configuracion, siguiente)
+    }
+
+    toast({
+      title: soloBase ? 'Datos guardados' : 'Configuración guardada',
+      description: soloBase
+        ? 'Los datos del centro ya se guardaron. Aplica la migración 028 para activar los controles de la pantalla pública.'
+        : 'Los kioscos verán los cambios al refrescar y la pantalla pública se actualizará sola.',
+      variant: soloBase ? 'warning' : 'success',
+      duration: soloBase ? 8000 : 3800
+    })
   }
 
   async function cambiarEstado(abrir: boolean) {
@@ -733,6 +850,127 @@ export default function ConfiguracionPage({ posicionDock, onPosicionDockChange }
                       <span className="text-[11px] text-slate-500">JPG, PNG o WebP · máx. 5 MB</span>
                     </button>
                   )}
+                </div>
+
+                <div className="space-y-5 border-t border-white/10 pt-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <h3 className="text-lg font-semibold text-white">Pantalla pública de resultados</h3>
+                      <p className="mt-1 max-w-2xl text-sm text-slate-400">
+                        Elige qué se muestra en el enlace público. Los cambios se ven al guardar y la
+                        pantalla se actualiza sola.
+                      </p>
+                    </div>
+                    <a
+                      href="/resultados-publicos"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-gold-400/30 bg-gold-400/10 px-4 py-2 text-xs font-semibold text-gold-200 transition hover:bg-gold-400/20"
+                    >
+                      Abrir pantalla pública
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5">
+                        <path d="M7 17 17 7M9 7h8v8" />
+                      </svg>
+                    </a>
+                  </div>
+
+                  <div>
+                    <p className="mb-2 text-xs text-slate-400">Modo de presentación</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <button
+                        type="button"
+                        onClick={() => setPublicoModo('en_vivo')}
+                        aria-pressed={publicoModo === 'en_vivo'}
+                        className={`rounded-2xl border p-3.5 text-left transition ${
+                          publicoModo === 'en_vivo'
+                            ? 'border-emerald-400/35 bg-emerald-500/10'
+                            : 'border-white/10 bg-black/20 hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <span className={`flex items-center gap-2 text-sm font-semibold ${publicoModo === 'en_vivo' ? 'text-emerald-200' : 'text-slate-200'}`}>
+                          <span className="relative flex h-2 w-2">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                          </span>
+                          En vivo
+                        </span>
+                        <span className="mt-1 block text-[11px] leading-snug text-slate-500">
+                          Muestra “va ganando” y actualiza el conteo automáticamente.
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setPublicoModo('final')}
+                        aria-pressed={publicoModo === 'final'}
+                        className={`rounded-2xl border p-3.5 text-left transition ${
+                          publicoModo === 'final'
+                            ? 'border-gold-400/35 bg-gold-400/10'
+                            : 'border-white/10 bg-black/20 hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <span className={`flex items-center gap-2 text-sm font-semibold ${publicoModo === 'final' ? 'text-gold-200' : 'text-slate-200'}`}>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5">
+                            <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4ZM5 5H3v2a4 4 0 0 0 4 4M19 5h2v2a4 4 0 0 1-4 4" />
+                          </svg>
+                          Resultado final
+                        </span>
+                        <span className="mt-1 block text-[11px] leading-snug text-slate-500">
+                          Declara al ganador y lanza el confeti al abrir la pantalla.
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Interruptor
+                      etiqueta="Podio de los 3 primeros"
+                      descripcion="Fotos, medallas y barras de los primeros lugares."
+                      activo={mostrarPodio}
+                      onCambiar={setMostrarPodio}
+                    />
+                    <Interruptor
+                      etiqueta="Tabla de posiciones"
+                      descripcion="Lista completa de candidatos con votos y porcentaje."
+                      activo={mostrarCarrera}
+                      onCambiar={setMostrarCarrera}
+                    />
+                    <Interruptor
+                      etiqueta="Participación"
+                      descripcion="Porcentaje de estudiantes que ya votaron."
+                      activo={mostrarParticipacion}
+                      onCambiar={setMostrarParticipacion}
+                    />
+                    <Interruptor
+                      etiqueta="Voto en blanco"
+                      descripcion="Muestra el conteo de votos en blanco."
+                      activo={mostrarBlanco}
+                      onCambiar={setMostrarBlanco}
+                    />
+                    <Interruptor
+                      etiqueta="Confeti del ganador"
+                      descripcion="Se activa cuando hay un ganador y la elección terminó."
+                      activo={mostrarConfeti}
+                      onCambiar={setMostrarConfeti}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="config-mensaje-publico" className="mb-1 block text-xs text-slate-400">
+                      Mensaje para el público
+                      <span className="ml-2 text-[11px] text-slate-600">Opcional</span>
+                    </label>
+                    <textarea
+                      id="config-mensaje-publico"
+                      value={publicoMensaje}
+                      onChange={(e) => setPublicoMensaje(e.target.value)}
+                      maxLength={180}
+                      rows={3}
+                      className="w-full resize-none rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white backdrop-blur-md transition focus:border-gold-400/60 focus:outline-none focus:ring-2 focus:ring-gold-400/15"
+                      placeholder="Ej. ¡Gracias por participar en esta elección!"
+                    />
+                    <p className="mt-1 text-right text-[11px] text-slate-600">{publicoMensaje.length}/180</p>
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

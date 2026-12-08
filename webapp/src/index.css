@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+@theme {
+  --color-navy-950: #04070f;
+  --color-navy-900: #071021;
+  --color-navy-800: #0b1a31;
+  --color-gold-100: #fbf3d5;
+  --color-gold-200: #f5e6ad;
+  --color-gold-300: #ecd68f;
+  --color-gold-400: #dfbf62;
+  --color-gold-500: #c9a227;
+  --color-gold-600: #a37f16;
+}
+
 :root {
   /* Tint del fondo animado compartido por panel, login y kiosco. */
   --primary: #3b82f6;
@@ -234,6 +246,37 @@ main[data-dock] {
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* Fondo aurora de la pantalla pública de resultados. */
+@keyframes aurora-a {
+  0%,
+  100% {
+    transform: translate3d(-6%, -2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.12);
+  }
+}
+
+@keyframes aurora-b {
+  0%,
+  100% {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(0.96);
+  }
+}
+
+@keyframes aurora-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-3%, 5%, 0) scale(1.14);
   }
 }
 

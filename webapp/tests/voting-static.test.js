@@ -649,7 +649,7 @@ test('voto en blanco is a fixed reserved option, hidden in the panel and shown i
   assert.match(migracionVotoBlanco, /insert into public\.candidatos/);
   assert.match(migracionVotoBlanco, /'Voto en blanco'/);
   assert.match(migracionVotoBlanco, /on conflict \(id\) do update/, 'the migration is idempotent');
-  assert.match(kiosk, /if \(esVotoBlanco\(candidate\.id\)\) return IMAGEN_VOTO_BLANCO/);
+  assert.match(kiosk, /if \(esVotoBlanco\(candidate\.id(?:, candidate\.nombre)?\)\) return IMAGEN_VOTO_BLANCO/);
   assert.match(kiosk, /setCandidates\(ordenarOpciones\(activeCandidates\)\)/, 'blank vote goes last');
   assert.match(kiosk, /candidato o voto en blanco/, 'screen reader announces the option');
   assert.match(candidatosPage, /filter\(\(c\) => !esVotoBlanco\(c\.id\)\)/);

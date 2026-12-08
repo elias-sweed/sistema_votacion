@@ -53,7 +53,7 @@ function initials(name: string) {
 
 /** Imagen de respaldo para candidatos sin foto: nunca se ve un <img> roto. */
 function fotoOColor(candidate: Candidate): string {
-  if (esVotoBlanco(candidate.id)) return IMAGEN_VOTO_BLANCO
+  if (esVotoBlanco(candidate.id, candidate.nombre)) return IMAGEN_VOTO_BLANCO
   if (candidate.foto_url) return candidate.foto_url
   const siglas = initials(candidate.nombre)
     .replace(/&/g, '&amp;')
