@@ -1381,6 +1381,57 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
           actualizando={actualizando}
         />
       </main>
+
+      {lider && mostrarCarrera && (
+        <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-8 backdrop-blur-2xl">
+          <TituloSeccion
+            eyebrow="Carrusel automático"
+            titulo="Vistas rotativas"
+            detalle="Rotación cada 12 seg. - Modo TV pantalla proyectada"
+          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Vista 1: Hero del líder + Podio */}
+            <div key={1} className="group hover:z-10 transition-z-10">
+              <HeroLider
+                lider={lider}
+                segundo={segundo}
+                color={colorLider}
+                porcentaje={porcentajeLider}
+                ventaja={ventaja}
+                ganador={ganador}
+                modo={modo}
+              />
+              {mostrarPodio && <Podio candidatos={reales} totalVotos={totalVotos} colores={colores} />}
+            </div>
+
+            {/* Vista 2: Participación */}
+            <div key={2} className="group hover:z-10 transition-z-10">
+              <Participacion
+                participacion={participacion}
+                totalVotos={totalVotos}
+                totalVotantes={totalVotantes}
+                faltan={faltan}
+                todosVotaron={todosVotaron}
+              />
+            </div>
+
+            {/* Vista 3: Ranking general */}
+            <div key={3} className="group hover:z-10 transition-z-10">
+              <Ranking
+                candidatos={reales}
+                totalVotos={totalVotos}
+                colores={colores}
+                maxVotos={maxVotos}
+                liderId={empate ? null : lider?.id ?? null}
+                empate={empate}
+                destello={destello}
+                deltas={deltas}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   )
 }
