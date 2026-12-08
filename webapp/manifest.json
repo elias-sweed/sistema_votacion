@@ -1,0 +1,28 @@
+{
+  "name": "Sistema de Votación Kiosko",
+  "short_name": "Votación Kiosko",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1e52",
+  "description": "Sistema de votación para kioscos escolares",
+  "orientation": "portrait-primary",
+  "display_orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "logo-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
