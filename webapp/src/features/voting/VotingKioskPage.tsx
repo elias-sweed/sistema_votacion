@@ -18,7 +18,7 @@ import { useOnlineStatus } from '../../lib/useOnlineStatus'
 import { esVotoBlanco, IMAGEN_VOTO_BLANCO, ordenarOpciones } from '../../lib/votoBlanco'
 
 type Candidate = Awaited<ReturnType<typeof loadActiveCandidates>>[number]
-type Step = 'dni' | 'candidates' | 'confirm' | 'success' | 'notice' | 'ambiguous'
+type Step = 'dni' | 'candidates' | 'confirm' | 'success' | 'notice' | 'ambiguous' | 'already-voted'
 
 type DniResult = {
   tone: 'error' | 'warning' | 'success'
@@ -227,6 +227,10 @@ export default function VotingKioskPage() {
       setStep('candidates')
     } catch (error) {
       if (requestId !== requestIdRef.current) return
+      if (error instanceof VotingError && error.kind === 'already-voted') {
+        setStep('already-voted')
+        return
+      }
       setDniResult(dniResultFromError(error))
       requestAnimationFrame(() => inputRef.current?.select())
     } finally {
@@ -337,6 +341,12 @@ export default function VotingKioskPage() {
     setMessage(null)
     setStep('dni')
     void loadOptions()
+  }
+
+  function siguienteEstudiante() {
+    clearVoterState()
+    setMessage(null)
+    setStep('dni')
   }
 
   const selectedCandidate = candidates.find(candidate => candidate.id === selectedCandidateId) ?? null
@@ -631,6 +641,27 @@ export default function VotingKioskPage() {
             </div>
           )}
 
+          {step === 'already-voted' && (
+            <div className="mx-auto max-w-lg space-y-5 py-6 text-center" role="alert">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-400/15 text-4xl font-bold text-amber-200" aria-hidden="true">!</span>
+              <div>
+                <h2 className="text-2xl font-bold text-amber-100">Este DNI ya votó</h2>
+                <p className="mt-2 text-slate-200">
+                  El sistema ya tiene registrado un voto con este DNI. Por seguridad, no se puede votar dos veces.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-left text-sm text-amber-100/90">
+                <p className="font-semibold">¿Crees que es un error?</p>
+                <p className="mt-1">
+                  Avisa al personal electoral para que revise tu DNI en el padrón antes de continuar.
+                </p>
+              </div>
+              <button type="button" onClick={siguienteEstudiante} className="kiosk-button-secondary">
+                Siguiente estudiante
+              </button>
+            </div>
+          )}
+
           {step === 'notice' && (
             <div className="mx-auto max-w-md space-y-5 py-8 text-center">
               <h2 className="text-2xl font-semibold">No se pudo completar la votación</h2>
@@ -640,10 +671,22 @@ export default function VotingKioskPage() {
           )}
 
           {step === 'ambiguous' && (
-            <div className="mx-auto max-w-md space-y-5 py-8 text-center">
-              <h2 className="text-2xl font-semibold text-amber-100">No hay confirmación del servidor</h2>
-              <p className="text-slate-200">{message}</p>
-              <p className="text-sm text-slate-400">Por seguridad, esta pantalla no volverá a enviar el voto. Pide al personal electoral que verifique el estado antes de continuar.</p>
+            <div className="mx-auto max-w-lg space-y-5 py-8 text-center">
+              <h2 className="text-2xl font-semibold text-amber-100">No pudimos confirmar tu voto</h2>
+              <p className="text-slate-200">
+                La conexión falló justo cuando se enviaba el voto. Puede que se haya registrado, pero no recibimos la confirmación final.
+              </p>
+              <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-left text-sm text-amber-100/90">
+                <p className="font-semibold">Qué hacer ahora:</p>
+                <ol className="mt-2 list-decimal space-y-1 pl-5">
+                  <li>No intentes votar otra vez.</li>
+                  <li>Pide al personal electoral que revise tu DNI en el padrón.</li>
+                  <li>Si tu DNI aparece como “ya votó”, tu voto quedó registrado.</li>
+                </ol>
+              </div>
+              <p className="text-xs text-slate-400">
+                Por seguridad, esta pantalla no volverá a enviar el voto automáticamente.
+              </p>
               <button type="button" onClick={resetFlow} className="kiosk-button-secondary">
                 Volver al inicio (personal electoral)
               </button>
