@@ -195,7 +195,7 @@ export function AdminModal({
             type="button"
             onClick={requestClose}
             disabled={loading}
-            className="flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex-1 rounded-xl border border-white/15 bg-white/6 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/12 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -210,8 +210,8 @@ export function AdminModal({
             disabled={loading}
             className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 ${
               confirmVariant === 'danger'
-                ? 'bg-gradient-to-r from-red-500 via-rose-500 to-red-600'
-                : 'bg-gradient-to-r from-blue-400 via-sky-400 to-blue-600 shadow-[0_10px_30px_-12px_rgba(37,99,235,0.7)]'
+                ? 'bg-linear-to-r from-red-500 via-rose-500 to-red-600'
+                : 'bg-linear-to-r from-blue-400 via-sky-400 to-blue-600 shadow-[0_10px_30px_-12px_rgba(37,99,235,0.7)]'
             }`}
           >
             {loading ? 'Procesando…' : confirmLabel}

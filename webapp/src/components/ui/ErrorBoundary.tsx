@@ -40,14 +40,14 @@ export class ErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-xl bg-gradient-to-r from-blue-400 via-sky-400 to-blue-600 px-5 py-2 text-sm font-bold text-white transition hover:brightness-110"
+              className="rounded-xl bg-linear-to-r from-blue-400 via-sky-400 to-blue-600 px-5 py-2 text-sm font-bold text-white transition hover:brightness-110"
             >
               Recargar
             </button>
             <button
               type="button"
               onClick={() => window.location.assign('/admin')}
-              className="rounded-xl border border-white/10 bg-white/[0.06] px-5 py-2 text-sm font-semibold text-white transition hover:bg-white/[0.1]"
+              className="rounded-xl border border-white/10 bg-white/6 px-5 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
             >
               Ir al panel
             </button>

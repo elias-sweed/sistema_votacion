@@ -81,7 +81,7 @@ export default function AccessDeniedPage() {
           </div>
         </div>
 
-        <div className="mt-6 space-y-3 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-sm">
+        <div className="mt-6 space-y-3 rounded-xl border border-white/10 bg-white/4 p-4 text-sm">
           <div className="flex flex-wrap justify-between gap-2">
             <span className="text-slate-400">Usuario</span>
             <span className="font-medium text-slate-200">{correo}</span>
@@ -127,20 +127,20 @@ export default function AccessDeniedPage() {
             type="button"
             onClick={() => void volverARevisar()}
             disabled={revisando}
-            className="flex-1 rounded-xl bg-gradient-to-r from-blue-400 via-sky-400 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex-1 rounded-xl bg-linear-to-r from-blue-400 via-sky-400 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {revisando ? 'Revisando…' : 'Volver a revisar'}
           </button>
           <button
             type="button"
             onClick={() => void cerrarSesion()}
-            className="flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/[0.12]"
+            className="flex-1 rounded-xl border border-white/15 bg-white/6 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/12"
           >
             Cerrar sesión
           </button>
           <Link
             to="/votar"
-            className="flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-center text-sm font-medium text-slate-200 transition hover:bg-white/[0.12]"
+            className="flex-1 rounded-xl border border-white/15 bg-white/6 px-4 py-2.5 text-center text-sm font-medium text-slate-200 transition hover:bg-white/12"
           >
             Ir al kiosco
           </Link>

@@ -860,7 +860,7 @@ const ElectricBorder = ({
       {children}
       <canvas
         ref={canvasRef}
-        className="pointer-events-none absolute z-[1] block"
+        className="pointer-events-none absolute z-1 block"
         style={{ top: -MARGIN, left: -MARGIN }}
         aria-hidden="true"
       />

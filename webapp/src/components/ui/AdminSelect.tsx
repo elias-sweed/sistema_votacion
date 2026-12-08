@@ -166,7 +166,7 @@ export function AdminSelect({
                 onMouseEnter={() => setResaltado(indice)}
                 onClick={() => seleccionar(opcion)}
                 className={`cursor-pointer rounded-lg px-3 py-2 text-sm transition ${
-                  enfocado ? 'bg-white/[0.08] text-white' : 'text-slate-300'
+                  enfocado ? 'bg-white/8 text-white' : 'text-slate-300'
                 } ${activo ? 'font-semibold text-blue-200' : ''}`}
               >
                 {opcion.label}

@@ -6,13 +6,13 @@ export function DashboardSkeleton() {
     <div className="space-y-3.5" role="status" aria-live="polite" aria-busy="true">
       <span className="sr-only">Cargando resumen general…</span>
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <Skeleton className="h-[354px] rounded-[22px] sm:col-span-2" />
-        <Skeleton className="h-[170px] rounded-[22px]" />
-        <Skeleton className="h-[170px] rounded-[22px]" />
-        <Skeleton className="h-[170px] rounded-[22px] sm:col-span-2" />
-        <Skeleton className="h-[170px] rounded-[22px]" />
-        <Skeleton className="h-[170px] rounded-[22px]" />
-        <Skeleton className="h-[170px] rounded-[22px] sm:col-span-2" />
+        <Skeleton className="h-88.5 rounded-[22px] sm:col-span-2" />
+        <Skeleton className="h-42.5 rounded-[22px]" />
+        <Skeleton className="h-42.5 rounded-[22px]" />
+        <Skeleton className="h-42.5 rounded-[22px] sm:col-span-2" />
+        <Skeleton className="h-42.5 rounded-[22px]" />
+        <Skeleton className="h-42.5 rounded-[22px]" />
+        <Skeleton className="h-42.5 rounded-[22px] sm:col-span-2" />
       </div>
     </div>
   )
@@ -29,7 +29,7 @@ export function CandidatosSkeleton() {
       <span className="sr-only">Cargando candidatos…</span>
       {[0, 1, 2].map((i) => (
         <li key={i}>
-          <Skeleton className="h-[300px] w-[240px] rounded-2xl" />
+          <Skeleton className="h-75 w-60 rounded-2xl" />
         </li>
       ))}
     </ul>
@@ -39,7 +39,7 @@ export function CandidatosSkeleton() {
 export function MesasSkeleton() {
   return (
     <div
-      className="divide-y divide-white/10 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl"
+      className="divide-y divide-white/10 overflow-hidden rounded-3xl border border-white/10 bg-white/4 backdrop-blur-xl"
       role="status"
       aria-live="polite"
       aria-busy="true"
@@ -69,7 +69,7 @@ export function PadronSkeleton() {
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-xl"
+              className="rounded-xl border border-white/10 bg-white/4 p-4 backdrop-blur-xl"
             >
               <Skeleton className="h-3 w-14" />
               <Skeleton className="mt-2 h-7 w-10" />
@@ -78,18 +78,18 @@ export function PadronSkeleton() {
         </div>
       </div>
 
-      <Skeleton className="h-[104px] rounded-3xl" />
+      <Skeleton className="h-26 rounded-3xl" />
 
-      <div className="space-y-4 rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-xl">
+      <div className="space-y-4 rounded-3xl border border-white/10 bg-white/4 p-5 backdrop-blur-xl">
         <Skeleton className="h-5 w-56" />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-[42px]" />
+            <Skeleton key={i} className="h-10.5" />
           ))}
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/4 backdrop-blur-xl">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
@@ -113,8 +113,8 @@ export function ConfiguracionSkeleton() {
       <div className="flex items-center gap-3">
         <Skeleton className="h-6 w-72" />
       </div>
-      <Skeleton className="h-[104px] rounded-3xl" />
-      <Skeleton className="h-[340px] rounded-3xl" />
+      <Skeleton className="h-26 rounded-3xl" />
+      <Skeleton className="h-85 rounded-3xl" />
     </div>
   )
 }
@@ -128,7 +128,7 @@ export function ResultadosSkeleton() {
         {[0, 1, 2, 3].map((i) => (
           <div
             key={i}
-            className="space-y-2 rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl"
+            className="space-y-2 rounded-3xl border border-white/10 bg-white/4 p-6 backdrop-blur-xl"
           >
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-8 w-20" />
@@ -139,11 +139,11 @@ export function ResultadosSkeleton() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-[190px] rounded-3xl" />
+          <Skeleton key={i} className="h-47.5 rounded-3xl" />
         ))}
       </div>
 
-      <Skeleton className="h-[320px] rounded-3xl" />
+      <Skeleton className="h-80 rounded-3xl" />
     </div>
   )
 }

@@ -10,6 +10,7 @@ import ConfigErrorPage from './components/ConfigErrorPage'
 import { FondoGlobal } from './components/ui/FondoGlobal'
 import { ToastProvider } from './components/ui/ToastProvider'
 import { EstadoConexion } from './components/ui/EstadoConexion'
+import { InstallAppAnnouncement } from './components/ui/InstallAppAnnouncement'
 import { TransicionesSuaves } from './components/ui/TransicionesSuaves'
 import AccessDeniedPage from './features/auth/AccessDeniedPage'
 import LoginPage from './features/auth/LoginPage'
@@ -81,6 +82,7 @@ export default function App() {
             <BrowserRouter>
               <TransicionesSuaves />
               <EstadoConexion />
+              <InstallAppAnnouncement />
               <Routes>
                 <Route path="/votar/:token" element={<VotingKioskPage />} />
                 <Route path="/votar" element={<VotingKioskPage />} />

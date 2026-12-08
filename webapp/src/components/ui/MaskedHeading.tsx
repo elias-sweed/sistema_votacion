@@ -601,7 +601,7 @@ const MaskedHeading: React.FC<MaskedHeadingProps> = ({
   return (
     <Tag
       ref={rootRef}
-      className={`relative w-full m-0 p-0 antialiased ${singleLine ? 'whitespace-nowrap' : '[text-wrap:balance]'} ${className}`.trim()}
+      className={`relative w-full m-0 p-0 antialiased ${singleLine ? 'whitespace-nowrap' : 'text-balance'} ${className}`.trim()}
       style={{
         textAlign: align,
         fontWeight: weight,
@@ -619,7 +619,7 @@ const MaskedHeading: React.FC<MaskedHeadingProps> = ({
             ref={(el: HTMLSpanElement | null) => {
               wordRefs.current[i] = el
             }}
-            className="inline-block whitespace-pre [&:not(:last-child)]:after:content-['_']"
+            className="inline-block whitespace-pre not-last:after:content-['_']"
           >
             {word}
             <i
@@ -662,7 +662,7 @@ const MaskedHeading: React.FC<MaskedHeadingProps> = ({
         >
           <span
             ref={mediaRef}
-            className="absolute inset-0 block [background:color-mix(in_srgb,currentColor_10%,transparent)] [will-change:transform,filter]"
+            className="absolute inset-0 block [background:color-mix(in_srgb,currentColor_10%,transparent)] will-change-[transform,filter]"
           >
             {mediaType === 'video' ? (
               <video

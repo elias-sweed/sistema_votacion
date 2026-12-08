@@ -324,7 +324,7 @@ export const ChromaGrid = ({
               />
               <div
                 data-chroma-area=""
-                className="relative z-[1] overflow-hidden"
+                className="relative z-1 overflow-hidden"
                 style={
                   fill
                     ? { flex: '1 1 auto', minHeight: 0, borderRadius: 'max(0px, calc(var(--chroma-radius) - 8px))', background: 'var(--chroma-well)' }
@@ -359,7 +359,7 @@ export const ChromaGrid = ({
                 />
               </div>
               {showInfo && (item.title || item.subtitle) && (
-                <div className="relative z-[1] flex min-w-0 flex-col gap-0.5 px-1.5 pt-0.5 pb-1">
+                <div className="relative z-1 flex min-w-0 flex-col gap-0.5 px-1.5 pt-0.5 pb-1">
                   {item.title && (
                     <span className={`overflow-hidden text-ellipsis whitespace-nowrap drop-shadow-lg ${titleClassName}`}>
                       {item.title}
@@ -377,12 +377,12 @@ export const ChromaGrid = ({
               )}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-[2] rounded-[inherit]"
+                className="pointer-events-none absolute inset-0 z-2 rounded-[inherit]"
                 style={{ boxShadow: TILE_RIM }}
               />
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 z-[2] rounded-[inherit] ${spotlight || alwaysColor ? '' : `${fadeClass} group-hover:opacity-[var(--chroma-border)]`}`}
+                className={`pointer-events-none absolute inset-0 z-2 rounded-[inherit] ${spotlight || alwaysColor ? '' : `${fadeClass} group-hover:opacity-(--chroma-border)`}`}
                 style={glowStyle}
               />
             </>

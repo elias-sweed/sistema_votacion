@@ -579,7 +579,7 @@ const TiltedCard = ({
   return (
     <figure
       ref={figureRef}
-      className={`tilted-card group relative m-0 flex select-none items-center justify-center outline-none [-webkit-tap-highlight-color:transparent] [touch-action:pan-y_pinch-zoom] data-[active]:z-[2] data-[interactive]:cursor-pointer ${className}`.trim()}
+      className={`tilted-card group relative m-0 flex select-none items-center justify-center outline-none [-webkit-tap-highlight-color:transparent] [touch-action:pan-y_pinch-zoom] data-active:z-2 data-interactive:cursor-pointer ${className}`.trim()}
       style={{
         width: toLength(containerWidth),
         height: toLength(containerHeight),

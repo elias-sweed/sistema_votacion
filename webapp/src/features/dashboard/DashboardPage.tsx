@@ -208,7 +208,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
           <AdminCard
-            className="border-emerald-400/20 bg-gradient-to-br from-emerald-400/[0.08] via-transparent to-transparent transition hover:border-emerald-400/40 sm:col-span-2"
+            className="border-emerald-400/20 bg-linear-to-br from-emerald-400/8 via-transparent to-transparent transition hover:border-emerald-400/40 sm:col-span-2"
             onClick={() => onNavigate('resultados')}
           >
             <div className="flex flex-wrap items-center justify-between gap-4">

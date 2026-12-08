@@ -18,7 +18,7 @@ export default function ConfigErrorPage({ problemas }: ConfigErrorPageProps) {
           La aplicación no puede conectarse a Supabase porque faltan variables de entorno.
         </p>
 
-        <ul className="mt-4 space-y-2 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-sm text-red-200">
+        <ul className="mt-4 space-y-2 rounded-xl border border-white/10 bg-white/4 p-4 text-sm text-red-200">
           {problemas.map((problema) => (
             <li key={problema} className="flex gap-2">
               <span aria-hidden="true">•</span>

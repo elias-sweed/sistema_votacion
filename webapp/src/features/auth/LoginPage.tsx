@@ -97,7 +97,7 @@ export default function LoginPage() {
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-blue-200/40 to-transparent"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-linear-to-r from-transparent via-blue-200/40 to-transparent"
           />
           <form onSubmit={manejarEnvio} className="space-y-5">
             <div className="space-y-2 text-center">
@@ -107,13 +107,13 @@ export default function LoginPage() {
                   <path d="M9.5 12l1.8 1.8 3.4-3.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
-              <h1 className="bg-gradient-to-r from-blue-100 via-sky-300 to-blue-600 bg-clip-text text-2xl font-semibold tracking-tight text-transparent">
+              <h1 className="bg-linear-to-r from-blue-100 via-sky-300 to-blue-600 bg-clip-text text-2xl font-semibold tracking-tight text-transparent">
                 Ingreso Admin
               </h1>
               <p className="text-[10px] uppercase tracking-[0.3em] text-blue-200/50">Acceso restringido</p>
             </div>
 
-            <div className="h-px w-full bg-gradient-to-r from-transparent via-blue-400/25 to-transparent" />
+            <div className="h-px w-full bg-linear-to-r from-transparent via-blue-400/25 to-transparent" />
 
             <div>
               <label className="mb-1 block text-[10px] uppercase tracking-[0.2em] text-blue-100/50" htmlFor="email">
@@ -123,7 +123,7 @@ export default function LoginPage() {
                 id="email" type="email" value={email} autoComplete="email"
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="tu@correo.com"
-                className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-blue-50 backdrop-blur-md placeholder:text-slate-500 transition selection:bg-blue-400/30 focus:border-blue-400/60 focus:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-blue-500/15"
+                className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-blue-50 backdrop-blur-md placeholder:text-slate-500 transition selection:bg-blue-400/30 focus:border-blue-400/60 focus:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-blue-500/15"
               />
               {email && !emailValido && <p className="mt-1 text-xs text-sky-300">Correo no válido</p>}
             </div>
@@ -136,13 +136,13 @@ export default function LoginPage() {
                 id="password" value={password} autoComplete="current-password"
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-blue-50 backdrop-blur-md placeholder:text-slate-500 transition selection:bg-blue-400/30 focus:border-blue-400/60 focus:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-blue-500/15"
+                className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-blue-50 backdrop-blur-md placeholder:text-slate-500 transition selection:bg-blue-400/30 focus:border-blue-400/60 focus:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-blue-500/15"
               />
             </div>
 
             <button
               type="submit" disabled={cargando}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-400 via-sky-400 to-blue-600 py-3 text-sm font-bold text-white shadow-[0_10px_30px_-10px_rgba(37,99,235,0.7)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-400 via-sky-400 to-blue-600 py-3 text-sm font-bold text-white shadow-[0_10px_30px_-10px_rgba(37,99,235,0.7)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {cargando && (
                 <span

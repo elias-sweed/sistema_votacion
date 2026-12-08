@@ -1038,7 +1038,7 @@ export default function ConfiguracionPage({ posicionDock, onPosicionDockChange }
                   className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition ${
                     activa
                       ? 'border-blue-400/40 bg-blue-500/20 text-blue-200'
-                      : 'border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.06] hover:text-white'
+                      : 'border-white/10 bg-white/3 text-slate-400 hover:bg-white/6 hover:text-white'
                   }`}
                 >
                   {posicion.label}

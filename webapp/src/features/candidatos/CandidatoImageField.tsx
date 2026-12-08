@@ -79,13 +79,13 @@ export default function CandidatoImageField({
           className={`group flex w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed px-6 py-8 text-center transition ${
             arrastrando
               ? 'border-blue-400/70 bg-blue-500/10'
-              : 'border-white/15 bg-black/20 hover:border-blue-300/40 hover:bg-white/[0.04]'
+              : 'border-white/15 bg-black/20 hover:border-blue-300/40 hover:bg-white/4'
           }`}
         >
           <span className={`grid h-12 w-12 place-items-center rounded-2xl border transition ${
             arrastrando
               ? 'border-blue-400/40 bg-blue-500/20 text-blue-200'
-              : 'border-white/10 bg-white/[0.05] text-slate-300 group-hover:text-blue-200'
+              : 'border-white/10 bg-white/5 text-slate-300 group-hover:text-blue-200'
           }`}>
             <HugeiconsIcon icon={ImageUpload01Icon} size={22} strokeWidth={1.7} />
           </span>
@@ -95,7 +95,7 @@ export default function CandidatoImageField({
             </span>
             <span className="block text-xs text-slate-500">o selecciona un archivo desde tu equipo</span>
           </span>
-          <span className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2 text-xs font-medium text-slate-200 transition group-hover:bg-white/[0.1]">
+          <span className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/6 px-3.5 py-2 text-xs font-medium text-slate-200 transition group-hover:bg-white/10">
             <HugeiconsIcon icon={ImageAdd01Icon} size={15} strokeWidth={1.8} />
             Seleccionar imagen
           </span>
@@ -163,7 +163,7 @@ export default function CandidatoImageField({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/[0.12]"
+              className="rounded-xl border border-white/10 bg-white/6 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/12"
             >
               Cambiar
             </button>
