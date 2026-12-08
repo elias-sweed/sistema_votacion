@@ -944,6 +944,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
   const [pantallaCompleta, setPantallaCompleta] = useState(false)
   const [modoIncognito, setModoIncognito] = useState<ModoIncognito>('oculto')
   const [pinIngresado, setPinIngresado] = useState(false)
+  const [pinInput, setPinInput] = useState('')
   const [vistaCarrusel, setVistaCarrusel] = useState(1)
 
   const datosRef = useRef<Datos | null>(datosIniciales)
@@ -1118,24 +1119,20 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key >= '0' && e.key <= '9') {
-        const input = document.getElementById('pin-input') as HTMLInputElement | null
-        if (input) {
-          if (e.key === 'Enter') {
-            const entered = input.value.trim()
-            if (entered === PIN_REVELACION) {
-              setPinIngresado(true)
-              setModoIncognito('revelado')
-            }
-            input.value = ''
-          } else {
-            input.value = input.value + e.key
+        if (e.key === 'Enter') {
+          if (pinInput === PIN_REVELACION) {
+            setPinIngresado(true)
+            setModoIncognito('revelado')
+            setPinInput('')
           }
+        } else {
+          setPinInput(prev => prev + e.key)
         }
       }
     }
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
-  }, [pinIngresado])
+  }, [pinInput, pinIngresado])
 
   // Carrusel automático de vistas cada TIEMPO_CARRUSEL_MS ms.
   useEffect(() => {
@@ -1258,9 +1255,10 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
                 id="pin-input"
                 type="password"
                 maxLength={4}
-                value=""
+                value={pinInput}
                 onChange={(e) => {
                   const v = e.target.value
+                  setPinInput(v)
                   if (v.length >= 4) {
                     const btn = document.getElementById('btn-revelar') as HTMLButtonElement | null
                     if (btn) { btn.disabled = v !== PIN_REVELACION }
@@ -1273,13 +1271,13 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
                 id="btn-revelar"
                 type="button"
                 onClick={() => {
-                  const input = document.getElementById('pin-input') as HTMLInputElement | null
-                  if (input?.value === PIN_REVELACION) {
+                  if (pinInput === PIN_REVELACION) {
                     setPinIngresado(true)
                     setModoIncognito('revelado')
+                    setPinInput('')
                   }
                 }}
-                disabled={true}
+                disabled={pinInput !== PIN_REVELACION}
                 className="mt-1 rounded-xl border border-gold-400/30 bg-gold-400/10 px-3 py-2 text-xs font-medium text-gold-200 transition hover:bg-gold-400/20"
               >
                 Revelar
