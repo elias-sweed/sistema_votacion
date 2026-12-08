@@ -4,6 +4,7 @@ import { mensajeDeError } from '../../lib/supabaseErrors'
 import { CLAVES_CACHE, guardarCache, leerCache } from '../../lib/panelCache'
 import { esVotoBlanco } from '../../lib/votoBlanco'
 import { ConfettiCelebracion } from '../../components/ui/ConfettiCelebracion'
+import KioskHeader from '../voting/KioskHeader'
 
 /* ───────────── Tipos ───────────── */
 
@@ -22,6 +23,7 @@ type Datos = {
   participacion: number
   titulo: string
   centro: string
+  logoUrl: string | null
   eleccionAbierta: boolean
   actualizadoEn: number
 }
@@ -139,7 +141,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
 
     const [resultados, configuracion, votantes] = await Promise.all([
       supabase.from('resultados').select('id, nombre, votos, foto_url'),
-      supabase.from('configuracion').select('titulo, centro, eleccion_abierta').eq('id', 1).maybeSingle(),
+      supabase.from('configuracion').select('titulo, centro, logo_url, eleccion_abierta').eq('id', 1).maybeSingle(),
       // La clave primaria del padrón es `dni`; contar `id` siempre fallaba.
       supabase.from('votantes').select('dni', { count: 'exact', head: true })
     ])
@@ -201,6 +203,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
       participacion,
       titulo: configuracion?.data?.titulo || '',
       centro: configuracion?.data?.centro || '',
+      logoUrl: configuracion?.data?.logo_url ?? null,
       eleccionAbierta: configuracion?.data?.eleccion_abierta === true,
       actualizadoEn: Date.now()
     }
@@ -300,41 +303,40 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
 
       <main className="relative mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
         <div className="space-y-4 sm:space-y-5">
-          {/* Encabezado */}
-          <header className="rounded-3xl border border-white/10 bg-slate-950/55 p-5 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-7">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-[0.32em] text-blue-200/60">Resultados públicos</p>
-                <h1 className="mt-2 text-2xl font-bold leading-tight text-white sm:text-3xl">
-                  {datos?.titulo || 'Resultados de la elección'}
-                </h1>
-                {datos?.centro && <p className="mt-1 text-sm text-slate-400">{datos.centro}</p>}
-              </div>
+          {/* Encabezado: mismo diseño que el kiosco */}
+          <div>
+            <KioskHeader
+              titulo={datos?.titulo || 'Resultados de la elección'}
+              centro={datos?.centro}
+              logoUrl={datos?.logoUrl}
+            />
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/4 px-3 py-1.5 text-xs font-medium text-slate-300">
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    {enVivo && (
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                    )}
-                    <span className={`relative inline-flex h-2 w-2 rounded-full ${enVivo ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-                  </span>
-                  {enVivo ? 'En vivo' : `Cada ${INTERVALO_SONDEO_MS / 1000} s`}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="rounded-full border border-blue-300/15 bg-blue-400/6 px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-blue-200/70">
+                Resultados públicos
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/4 px-3 py-1.5 text-xs font-medium text-slate-300">
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  {enVivo && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                  )}
+                  <span className={`relative inline-flex h-2 w-2 rounded-full ${enVivo ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                 </span>
-                {datos && (
-                  <span
-                    className={`rounded-full px-3 py-1.5 text-xs font-medium ${
-                      datos.eleccionAbierta
-                        ? 'border border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
-                        : 'border border-slate-400/20 bg-slate-400/10 text-slate-300'
-                    }`}
-                  >
-                    {datos.eleccionAbierta ? 'Votación abierta' : 'Votación cerrada'}
-                  </span>
-                )}
-              </div>
+                {enVivo ? 'En vivo' : `Cada ${INTERVALO_SONDEO_MS / 1000} s`}
+              </span>
+              {datos && (
+                <span
+                  className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                    datos.eleccionAbierta
+                      ? 'border border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
+                      : 'border border-slate-400/20 bg-slate-400/10 text-slate-300'
+                  }`}
+                >
+                  {datos.eleccionAbierta ? 'Votación abierta' : 'Votación cerrada'}
+                </span>
+              )}
             </div>
-          </header>
+          </div>
 
           {error && (
             <div className="flex flex-col gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300 sm:flex-row sm:items-center sm:justify-between">
