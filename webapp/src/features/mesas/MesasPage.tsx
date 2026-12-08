@@ -243,7 +243,7 @@ export default function MesasPage({ rol }: MesasPageProps) {
       setError('El enlace no está disponible.')
       return
     }
-    window.open(enlace, '_blank', 'noopener,noreferrer')
+    window.location.href = enlace
   }
 
   async function copiarComandoKiosco() {
