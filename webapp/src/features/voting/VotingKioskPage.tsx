@@ -220,8 +220,12 @@ export default function VotingKioskPage() {
     setChecking(true)
     setDniResult(null)
     try {
-      await verifyVoter(token, dni)
+      const verification = await verifyVoter(token, dni)
       if (requestId !== requestIdRef.current) return
+      if (!verification.canVote) {
+        setStep('already-voted')
+        return
+      }
       dniRef.current = dni
       setSelectedCandidateId(null)
       setStep('candidates')
@@ -320,6 +324,11 @@ export default function VotingKioskPage() {
         ? error
         : new VotingError('No se pudo confirmar el resultado. Solicita asistencia al personal electoral.', 'unknown')
       clearVoterState()
+      if (votingError.kind === 'already-voted') {
+        setMessage(null)
+        setStep('already-voted')
+        return
+      }
       setMessage(votingError.message)
       setStep(votingError.kind === 'unknown' || votingError.kind === 'network' ? 'ambiguous' : 'notice')
       if (votingError.kind === 'closed') setStatus(current => current ? { ...current, open: false } : current)
