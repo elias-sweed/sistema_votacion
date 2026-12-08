@@ -8,6 +8,8 @@ import { ConfettiCelebracion } from '../../components/ui/ConfettiCelebracion'
 
 type ModoPantalla = 'en_vivo' | 'final'
 
+type ModoIncognito = 'oculto' | 'revelado'
+
 type Resultado = {
   id: string
   nombre: string
@@ -33,6 +35,8 @@ type Datos = {
   mostrarConfeti: boolean
   mensaje: string
   modo: ModoPantalla
+  modoIncognito: ModoIncognito
+  pinRevelacion?: string
 }
 
 type ResultadosPageProps = {
@@ -70,6 +74,10 @@ const INTERVALO_SONDEO_MS = 12000
 const ESPERA_REALTIME_MS = 1200
 const PALETA = ['#fbbf24', '#34d399', '#38bdf8', '#fb7185', '#a78bfa', '#2dd4bf', '#fb923c', '#a3e635']
 const CONF_COLORES = ['#fbbf24', '#f8fafc', '#38bdf8', '#34d399', '#f472b6']
+
+/* ───────────── Configuración del modo incógnito ───────────── */
+const PIN_REVELACION = '1234'
+const TIEMPO_CARRUSEL_MS = 12000
 
 const MEDALLAS = [
   'border-gold-300/60 bg-gold-400/15 text-gold-200',
@@ -149,7 +157,8 @@ function normalizarDatos(value: unknown): Datos | null {
     mostrarBlanco: value.mostrarBlanco !== false,
     mostrarConfeti: value.mostrarConfeti !== false,
     mensaje: typeof value.mensaje === 'string' ? value.mensaje : '',
-    modo: value.modo === 'final' ? 'final' : 'en_vivo'
+    modo: value.modo === 'final' ? 'final' : 'en_vivo',
+    modoIncognito: 'oculto'
   }
 }
 
@@ -176,7 +185,8 @@ function datosDesdeRpc(fila: ResultadosPublicosRpc): Datos {
     mostrarBlanco: fila.mostrar_blanco !== false,
     mostrarConfeti: fila.mostrar_confeti !== false,
     mensaje: typeof fila.mensaje === 'string' ? fila.mensaje : '',
-    modo: fila.modo === 'final' ? 'final' : 'en_vivo'
+    modo: fila.modo === 'final' ? 'final' : 'en_vivo',
+    modoIncognito: 'oculto'
   }
 }
 
@@ -932,6 +942,9 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
   const [destello, setDestello] = useState<Record<string, number>>({})
   const [deltas, setDeltas] = useState<Record<string, number>>({})
   const [pantallaCompleta, setPantallaCompleta] = useState(false)
+  const [modoIncognito, setModoIncognito] = useState<ModoIncognito>('oculto')
+  const [pinIngresado, setPinIngresado] = useState(false)
+  const [vistaCarrusel, setVistaCarrusel] = useState(1)
 
   const datosRef = useRef<Datos | null>(datosIniciales)
 
@@ -998,7 +1011,8 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
         mostrarBlanco: conf.publico_mostrar_blanco !== false,
         mostrarConfeti: conf.publico_mostrar_confeti !== false,
         mensaje: typeof conf.publico_mensaje === 'string' ? conf.publico_mensaje : '',
-        modo: conf.publico_modo === 'final' ? 'final' : 'en_vivo'
+        modo: conf.publico_modo === 'final' ? 'final' : 'en_vivo',
+        modoIncognito: 'oculto'
       }
     }
 
@@ -1100,6 +1114,48 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
     }
   }
 
+  // PIN para activar el Modo Revelación (solo visible cuando la votación terminó).
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key >= '0' && e.key <= '9') {
+        const input = document.getElementById('pin-input') as HTMLInputElement | null
+        if (input) {
+          if (e.key === 'Enter') {
+            const entered = input.value.trim()
+            if (entered === PIN_REVELACION) {
+              setPinIngresado(true)
+              setModoIncognito('revelado')
+            }
+            input.value = ''
+          } else {
+            input.value = input.value + e.key
+          }
+        }
+      }
+    }
+    document.addEventListener('keydown', handler)
+    return () => document.removeEventListener('keydown', handler)
+  }, [pinIngresado])
+
+  // Carrusel automático de vistas cada TIEMPO_CARRUSEL_MS ms.
+  useEffect(() => {
+    const intervalo = window.setInterval(() => {
+      setVistaCarrusel((v) => (v === 3 ? 1 : v + 1))
+    }, TIEMPO_CARRUSEL_MS)
+
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') {
+        setVistaCarrusel(1)
+      }
+    }
+    document.addEventListener('visibilitychange', alVolver)
+
+    return () => {
+      window.clearInterval(intervalo)
+      document.removeEventListener('visibilitychange', alVolver)
+    }
+  }, [vistaCarrusel])
+
   /* ───── Derivados ───── */
 
   const resultados = Array.isArray(datos?.resultados) ? datos.resultados : []
@@ -1109,8 +1165,19 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
   const faltan = Math.max(totalVotantes - totalVotos, 0)
 
   const ordenados = [...resultados].sort((a, b) => b.votos - a.votos || a.nombre.localeCompare(b.nombre))
-  const reales = ordenados.filter((c) => !esVotoBlanco(c.id, c.nombre))
-  const blanco = ordenados.find((c) => esVotoBlanco(c.id, c.nombre)) ?? null
+
+  // Aplicar modo incógnito: ocultar nombres y votos reales
+  const resultadosMostrar = modoIncognito === 'oculto'
+    ? ordenados.map((c, i) => ({
+        id: c.id,
+        nombre: `Puesto #${i + 1}`,
+        votos: 0,
+        foto_url: null
+      }))
+    : ordenados
+
+  const reales = resultadosMostrar.filter((c) => !esVotoBlanco(c.id, c.nombre))
+  const blanco = resultadosMostrar.find((c) => esVotoBlanco(c.id, c.nombre)) ?? null
 
   const lider = reales.find((c) => c.votos > 0) ?? null
   const segundo = lider ? reales.find((c) => c.id !== lider.id && c.votos > 0) ?? null : null
@@ -1178,6 +1245,46 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
             >
               Reintentar
             </button>
+          </div>
+        )}
+
+        {modoIncognito === 'oculto' && !pinIngresado && (
+          <div className="mt-5 rounded-2xl border border-gold-400/30 bg-gold-400/10 px-5 py-4 text-center backdrop-blur-md">
+            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gold-300/80">Modo incógnito</p>
+            <p className="mt-2 text-sm text-white">Los nombres y fotos de los candidatos están ocultos para pantalla proyectada.</p>
+            <p className="mt-3 text-right">
+              <span className="font-medium text-gold-200">PIN: </span>
+              <input
+                id="pin-input"
+                type="password"
+                maxLength={4}
+                value=""
+                onChange={(e) => {
+                  const v = e.target.value
+                  if (v.length >= 4) {
+                    const btn = document.getElementById('btn-revelar') as HTMLButtonElement | null
+                    if (btn) { btn.disabled = v !== PIN_REVELACION }
+                  }
+                }}
+                className="mt-1 rounded-xl border border-white/10 bg-white/6 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/[0.04] w-24"
+                aria-label="Ingrese el PIN de revelación"
+              />
+              <button
+                id="btn-revelar"
+                type="button"
+                onClick={() => {
+                  const input = document.getElementById('pin-input') as HTMLInputElement | null
+                  if (input?.value === PIN_REVELACION) {
+                    setPinIngresado(true)
+                    setModoIncognito('revelado')
+                  }
+                }}
+                disabled={true}
+                className="mt-1 rounded-xl border border-gold-400/30 bg-gold-400/10 px-3 py-2 text-xs font-medium text-gold-200 transition hover:bg-gold-400/20"
+              >
+                Revelar
+              </button>
+            </p>
           </div>
         )}
 
