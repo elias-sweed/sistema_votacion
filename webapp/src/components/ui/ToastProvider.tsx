@@ -65,11 +65,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-[9999] flex flex-col items-end p-4">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-9999 flex flex-col items-end p-4">
         {items.map(item => {
           const variant = item.variant ?? 'info'
           return (
-            <div key={item.id} className="pointer-events-auto w-[348px] max-w-[calc(100vw-32px)]">
+            <div key={item.id} className="pointer-events-auto w-87 max-w-[calc(100vw-32px)]">
               <SwipeToast
                 inline
                 title={item.title}

@@ -312,7 +312,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/4 px-3 py-1.5 text-xs font-medium text-slate-300">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     {enVivo && (
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
@@ -351,8 +351,8 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
 
           {cargando && !datos ? (
             <div className="space-y-4" aria-busy="true">
-              <div className="h-36 animate-pulse rounded-3xl border border-white/10 bg-white/[0.04]" />
-              <div className="h-72 animate-pulse rounded-3xl border border-white/10 bg-white/[0.04]" />
+              <div className="h-36 animate-pulse rounded-3xl border border-white/10 bg-white/4" />
+              <div className="h-72 animate-pulse rounded-3xl border border-white/10 bg-white/4" />
               <p className="text-center text-sm text-slate-400">Cargando resultados…</p>
             </div>
           ) : resultados.length === 0 ? (
@@ -425,7 +425,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
                     <h2 className="text-lg font-semibold text-white">Carrera de votos</h2>
                     <p className="mt-0.5 text-xs text-slate-400">Quién va ganando, voto a voto.</p>
                   </div>
-                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-slate-400">
+                  <span className="rounded-full border border-white/10 bg-white/4 px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-slate-400">
                     Meta
                   </span>
                 </div>
@@ -443,8 +443,8 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
                         key={c.id}
                         className={`relative rounded-2xl border px-3 py-3 transition-colors sm:px-4 ${
                           esLider
-                            ? 'border-white/20 bg-white/[0.06]'
-                            : 'border-white/[0.07] bg-white/[0.025]'
+                            ? 'border-white/20 bg-white/6'
+                            : 'border-white/[0.07] bg-white/2.5'
                         }`}
                       >
                         <Destello visible={mostrarDestello} delta={deltas[c.id]} />
@@ -452,7 +452,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
                         <div className="flex items-center gap-3">
                           <span
                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${
-                              MEDALLAS[i] ?? 'border-white/10 bg-white/[0.04] text-slate-400'
+                              MEDALLAS[i] ?? 'border-white/10 bg-white/4 text-slate-400'
                             }`}
                           >
                             {i + 1}
@@ -499,7 +499,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
                 </ol>
 
                 {blanco && blanco.votos > 0 && (
-                  <p className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-xs text-slate-400">
+                  <p className="mt-4 rounded-xl border border-white/[0.07] bg-white/2 py-2 text-xs text-slate-400">
                     Voto en blanco: <span className="font-semibold text-slate-200">{blanco.votos}</span>. No elige candidato.
                   </p>
                 )}
@@ -524,7 +524,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
 
                     <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/[0.07]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-[width] duration-1000 ease-out"
+                        className="h-full rounded-full bg-linear-to-r from-emerald-400 to-teal-300 transition-[width] duration-1000 ease-out"
                         style={{ width: `${participacionAnimada}%` }}
                       />
                     </div>

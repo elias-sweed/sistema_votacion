@@ -597,13 +597,13 @@ const TiltedCard = ({
     >
       <div
         ref={shadowRef}
-        className="pointer-events-none absolute inset-0 m-auto max-h-full max-w-full bg-[var(--tc-shadow-color,rgba(0,0,0,0.55))] opacity-0 blur-[20px] will-change-[transform,opacity]"
+        className="pointer-events-none absolute inset-0 m-auto max-h-full max-w-full bg-(--tc-shadow-color,rgba(0,0,0,0.55))ity-0 blur-[20px] will-change-[transform,opacity]"
         aria-hidden="true"
         style={{ width: toLength(imageWidth), height: toLength(imageHeight), borderRadius: corner }}
       />
       <div
         ref={bodyRef}
-        className="relative max-h-full max-w-full [transform-style:preserve-3d]"
+        className="relative max-h-full max-w-full transform-3d"
         style={
           {
             width: toLength(imageWidth),
@@ -613,7 +613,7 @@ const TiltedCard = ({
           } as CSSProperties
         }
       >
-        <div className="tilted-card__face tilted-card__front absolute inset-0 isolate overflow-hidden rounded-[var(--tc-radius)] [backface-visibility:hidden] [-webkit-backface-visibility:hidden]">
+        <div className="tilted-card__face tilted-card__front absolute inset-0 isolate overflow-hidden rounded-(--tc-radius) backface-hidden [-webkit-backface-visibility:hidden]">
           {imageSrc && (
             <img
               className={`pointer-events-none absolute block max-w-none ${
@@ -636,37 +636,37 @@ const TiltedCard = ({
           )}
           {children}
           <span
-            className="pointer-events-none absolute inset-0 z-[5] mix-blend-screen"
+            className="pointer-events-none absolute inset-0 z-5 mix-blend-screen"
             style={GLARE_STYLE}
             aria-hidden="true"
           />
           <span
-            className="tilted-card__rim pointer-events-none absolute inset-0 z-[6] rounded-[inherit] shadow-[inset_0_0_0_1px_var(--tc-rim-color,rgba(255,255,255,0.08)),inset_0_1px_0_var(--tc-rim-light,rgba(255,255,255,0.12))] group-focus-visible:shadow-[inset_0_0_0_2px_rgba(255,255,255,0.7),inset_0_0_0_3px_rgba(0,0,0,0.35)]"
+            className="tilted-card__rim pointer-events-none absolute inset-0 z-6 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--tc-rim-color,rgba(255,255,255,0.08)),inset_0_1px_0_var(--tc-rim-light,rgba(255,255,255,0.12))] group-focus-visible:shadow-[inset_0_0_0_2px_rgba(255,255,255,0.7),inset_0_0_0_3px_rgba(0,0,0,0.35)]"
             aria-hidden="true"
           />
           <span
-            className="pointer-events-none absolute inset-0 z-[7] box-border rounded-[inherit] p-px"
+            className="pointer-events-none absolute inset-0 z-7 box-border rounded-[inherit] p-px"
             style={EDGE_STYLE}
             aria-hidden="true"
           />
         </div>
         {backContent && (
           <div
-            className="tilted-card__face tilted-card__back absolute inset-0 isolate overflow-hidden rounded-[var(--tc-radius)] [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)]"
+            className="tilted-card__face tilted-card__back absolute inset-0 isolate overflow-hidden rounded-(--tc-radius) backface-hidden [-webkit-backface-visibility:hidden] transform-[rotateY(180deg)]"
             aria-hidden={!isFlipped}
           >
             {backContent}
             <span
-              className="pointer-events-none absolute inset-0 z-[5] mix-blend-screen"
+              className="pointer-events-none absolute inset-0 z-5 mix-blend-screen"
               style={GLARE_STYLE}
               aria-hidden="true"
             />
             <span
-              className="tilted-card__rim pointer-events-none absolute inset-0 z-[6] rounded-[inherit] shadow-[inset_0_0_0_1px_var(--tc-rim-color,rgba(255,255,255,0.08)),inset_0_1px_0_var(--tc-rim-light,rgba(255,255,255,0.12))] group-focus-visible:shadow-[inset_0_0_0_2px_rgba(255,255,255,0.7),inset_0_0_0_3px_rgba(0,0,0,0.35)]"
+              className="tilted-card__rim pointer-events-none absolute inset-0 z-6 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--tc-rim-color,rgba(255,255,255,0.08)),inset_0_1px_0_var(--tc-rim-light,rgba(255,255,255,0.12))] group-focus-visible:shadow-[inset_0_0_0_2px_rgba(255,255,255,0.7),inset_0_0_0_3px_rgba(0,0,0,0.35)]"
               aria-hidden="true"
             />
             <span
-              className="pointer-events-none absolute inset-0 z-[7] box-border rounded-[inherit] p-px"
+              className="pointer-events-none absolute inset-0 z-7 box-border rounded-[inherit] p-px"
               style={EDGE_STYLE}
               aria-hidden="true"
             />
@@ -674,7 +674,7 @@ const TiltedCard = ({
         )}
         {displayOverlayContent && overlayContent && (
           <div
-            className="absolute inset-0 z-[2] [-webkit-backface-visibility:hidden] [backface-visibility:hidden]"
+            className="absolute inset-0 z-2 [-webkit-backface-visibility:hidden] backface-hidden"
             style={{ transform: `translateZ(${overlayDepth}px)` }}
           >
             {overlayContent}
@@ -684,7 +684,7 @@ const TiltedCard = ({
       {showTooltip && captionText && (
         <figcaption
           ref={captionRef}
-          className="pointer-events-none absolute left-0 top-0 z-[3] ml-3.5 mt-4 whitespace-nowrap rounded-[7px] bg-white px-[9px] py-[5px] text-[12px] font-medium leading-4 text-[#18181b] opacity-0 shadow-[0_0_0_1px_rgba(24,24,27,0.08),0_8px_18px_-8px_rgba(0,0,0,0.45)] [transform-origin:0_0] will-change-[transform,opacity]"
+          className="pointer-events-none absolute left-0 top-0 z-3 ml-3.5 mt-4 whitespace-nowrap rounded-[7px] bg-white px-2.25 py-1.25 text-[12px] font-medium leading-4 text-[#18181b] opacity-0 shadow-[0_0_0_1px_rgba(24,24,27,0.08),0_8px_18px_-8px_rgba(0,0,0,0.45)] origin-top-left will-change-[transform,opacity]"
         >
           {captionText}
         </figcaption>
