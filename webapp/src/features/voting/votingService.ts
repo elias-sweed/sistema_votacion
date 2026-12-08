@@ -231,6 +231,16 @@ export async function castVote(token: string, dni: string, candidateId: string):
   })
 
   if (error) {
+    // Manejo de error específico para P0005 (candidato inválido - formato UUID)
+    // Si falla aquí, el voting-proxy ya dará un error más descriptivo
+    const code = await functionErrorCode(error)
+    if (code === 'P0005') {
+      throw new VotingError('La opción seleccionada ya no está habilitada.', 'invalid-candidate')
+    }
+    throw error
+  }
+
+  if (error) {
     const code = await functionErrorCode(error)
     if (code === 'MESA_INVALIDA') throw invalidMesaError()
     if (isFunctionUnavailable(error)) {
