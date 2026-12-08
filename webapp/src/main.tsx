@@ -22,20 +22,8 @@ function bloquearSalidaKiosk() {
   document.addEventListener('keydown', (e) => {
     const key = e.key
 
-    // F4 - cierre de ventana (Alt+F4)
-    if (key === 'F4') {
-      e.preventDefault()
-      return
-    }
-
-    // F11 - salir modo pantalla completa
-    if (key === 'F11') {
-      e.preventDefault()
-      return
-    }
-
-    // Escape - cerrar modales/menús
-    if (key === 'Escape') {
+    // F4 - cierre de ventana (Alt+F4), F11 - salir modo pantalla completa, Escape - cerrar modales
+    if (teclasProhibidas.has(key)) {
       e.preventDefault()
       return
     }
