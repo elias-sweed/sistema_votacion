@@ -232,7 +232,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
     }
   }, [cargar])
 
-  const resultados = datos?.resultados ?? []
+  const resultados = Array.isArray(datos?.resultados) ? datos.resultados : []
   const totalVotos = datos?.totalVotos ?? 0
   const hayCandidatos = resultados.length > 0
   const hayVotos = totalVotos > 0
@@ -484,7 +484,7 @@ export default function ResultadosPage({ onNavigate }: ResultadosPageProps) {
               {ordenados.map((candidato, indice) => {
                 const pct = porcentaje(candidato.votos, totalVotos)
                 const esLider = !empate && lider?.id === candidato.id
-                const activo = datos?.activos[candidato.id] !== false
+                const activo = datos?.activos?.[candidato.id] !== false
                 return (
                   <li
                     key={candidato.id}

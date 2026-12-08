@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { mensajeDeError } from '../../lib/supabaseErrors'
 import { CLAVES_CACHE, guardarCache, leerCache } from '../../lib/panelCache'
 import { esVotoBlanco } from '../../lib/votoBlanco'
 import { ConfettiCelebracion } from '../../components/ui/ConfettiCelebracion'
@@ -30,6 +29,32 @@ type Datos = {
 
 type ResultadosPageProps = {
   onNavigate?: (vista: string) => void
+}
+
+type ResultadosPublicosRpc = {
+  resultados?: unknown
+  total_votantes?: unknown
+  titulo?: unknown
+  centro?: unknown
+  logo_url?: unknown
+  eleccion_abierta?: unknown
+}
+
+function esRegistro(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function parsearResultados(value: unknown): Resultado[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((fila) => {
+    if (!esRegistro(fila) || typeof fila.id !== 'string' || typeof fila.nombre !== 'string') return []
+    return [{
+      id: fila.id,
+      nombre: fila.nombre,
+      votos: Number(fila.votos) || 0,
+      foto_url: typeof fila.foto_url === 'string' ? fila.foto_url : null
+    }]
+  })
 }
 
 /* ───────────── Constantes ───────────── */
@@ -139,40 +164,72 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
     }
     setError(null)
 
-    const [resultados, configuracion, votantes] = await Promise.all([
-      supabase.from('resultados').select('id, nombre, votos, foto_url'),
-      supabase.from('configuracion').select('titulo, centro, logo_url, eleccion_abierta').eq('id', 1).maybeSingle(),
-      // La clave primaria del padrón es `dni`; contar `id` siempre fallaba.
-      supabase.from('votantes').select('dni', { count: 'exact', head: true })
-    ])
+    // Camino público: la función de Supabase devuelve solo agregados y
+    // funciona sin sesión, sin exponer votantes ni votos individuales.
+    const publico = await supabase.rpc('resultados_publicos')
+    const filaPublica: unknown = Array.isArray(publico.data) ? publico.data[0] : publico.data
 
-    if (resultados.error) {
-      setError(mensajeDeError(resultados.error, 'No se pudieron cargar los resultados.'))
-      setCargando(false)
-      setActualizando(false)
-      return
+    let filas: Resultado[] = []
+    let totalVotantes = 0
+    let titulo = ''
+    let centro = ''
+    let logoUrl: string | null = null
+    let eleccionAbierta = false
+
+    if (!publico.error && esRegistro(filaPublica)) {
+      const datosRpc = filaPublica as ResultadosPublicosRpc
+      filas = parsearResultados(datosRpc.resultados)
+      totalVotantes = Number(datosRpc.total_votantes) || 0
+      titulo = typeof datosRpc.titulo === 'string' ? datosRpc.titulo : ''
+      centro = typeof datosRpc.centro === 'string' ? datosRpc.centro : ''
+      logoUrl = typeof datosRpc.logo_url === 'string' ? datosRpc.logo_url : null
+      eleccionAbierta = datosRpc.eleccion_abierta === true
+    } else {
+      // Respaldo para administradores o bases donde aún no se aplicó la 027.
+      const [resultados, configuracion, votantes] = await Promise.all([
+        supabase.from('resultados').select('id, nombre, votos, foto_url'),
+        supabase.from('configuracion').select('titulo, centro, logo_url, eleccion_abierta').eq('id', 1).maybeSingle(),
+        // La clave primaria del padrón es `dni`; contar `id` siempre fallaba.
+        supabase.from('votantes').select('dni', { count: 'exact', head: true })
+      ])
+
+      if (resultados.error) {
+        console.error(
+          '[sistema-votacion] No se pudieron cargar los resultados públicos',
+          publico.error ?? resultados.error
+        )
+        setError('No se pudieron cargar los resultados. Inténtalo de nuevo en unos segundos.')
+        setCargando(false)
+        setActualizando(false)
+        return
+      }
+
+      filas = ((resultados.data ?? []) as Resultado[]).map((fila) => ({
+        id: fila.id,
+        nombre: fila.nombre,
+        votos: Number(fila.votos) || 0,
+        foto_url: fila.foto_url ?? null
+      }))
+      totalVotantes = votantes.error ? 0 : votantes.count ?? 0
+      titulo = configuracion?.data?.titulo || ''
+      centro = configuracion?.data?.centro || ''
+      logoUrl = configuracion?.data?.logo_url ?? null
+      eleccionAbierta = configuracion?.data?.eleccion_abierta === true
     }
 
-    const filas: Resultado[] = ((resultados.data ?? []) as Resultado[]).map((fila) => ({
-      id: fila.id,
-      nombre: fila.nombre,
-      votos: Number(fila.votos) || 0,
-      foto_url: fila.foto_url ?? null
-    }))
-
     const totalVotos = filas.reduce((suma, fila) => suma + fila.votos, 0)
-    const totalVotantes = votantes.error ? 0 : votantes.count ?? 0
     const participacion = totalVotantes > 0 ? Math.min((totalVotos / totalVotantes) * 100, 100) : 0
 
     // Detectar votos nuevos para animar la carrera.
     const previo = datosRef.current
+    const resultadosPrevios = Array.isArray(previo?.resultados) ? previo.resultados : []
     if (previo) {
       const ahora = Date.now()
       const nuevosDestellos: Record<string, number> = {}
       const nuevosDeltas: Record<string, number> = {}
 
       filas.forEach((fila) => {
-        const antes = previo.resultados.find((r) => r.id === fila.id)?.votos ?? fila.votos
+        const antes = resultadosPrevios.find((r) => r.id === fila.id)?.votos ?? fila.votos
         const delta = fila.votos - antes
         if (delta > 0) {
           nuevosDestellos[fila.id] = ahora
@@ -201,10 +258,10 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
       totalVotantes,
       totalVotaron: totalVotos,
       participacion,
-      titulo: configuracion?.data?.titulo || '',
-      centro: configuracion?.data?.centro || '',
-      logoUrl: configuracion?.data?.logo_url ?? null,
-      eleccionAbierta: configuracion?.data?.eleccion_abierta === true,
+      titulo,
+      centro,
+      logoUrl,
+      eleccionAbierta,
       actualizadoEn: Date.now()
     }
 
@@ -261,7 +318,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
 
   /* ───── Derivados ───── */
 
-  const resultados = datos?.resultados ?? []
+  const resultados = Array.isArray(datos?.resultados) ? datos.resultados : []
   const totalVotos = datos?.totalVotos ?? 0
   const totalVotantes = datos?.totalVotantes ?? 0
   const hayParticipacion = totalVotantes > 0
