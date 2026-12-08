@@ -1153,7 +1153,20 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
     }
   }, [vistaCarrusel])
 
-  /* ───── Derivados ───── */
+  // Handler para teclado físico - solo Enter, onChange maneja la escritura
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        if (pinInput === PIN_REVELACION) {
+          setPinIngresado(true)
+          setModoIncognito('revelado')
+          setPinInput('')
+        }
+      }
+    }
+    document.addEventListener('keydown', handler)
+    return () => document.removeEventListener('keydown', handler)
+  }, [pinInput, pinIngresado])
 
   const resultados = Array.isArray(datos?.resultados) ? datos.resultados : []
   const totalVotos = datos?.totalVotos ?? 0
@@ -1257,12 +1270,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
                 maxLength={4}
                 value={pinInput}
                 onChange={(e) => {
-                  const v = e.target.value
-                  setPinInput(v)
-                  if (v.length >= 4) {
-                    const btn = document.getElementById('btn-revelar') as HTMLButtonElement | null
-                    if (btn) { btn.disabled = v !== PIN_REVELACION }
-                  }
+                  setPinInput(e.target.value)
                 }}
                 className="mt-1 rounded-xl border border-white/10 bg-white/6 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/[0.04] w-24"
                 aria-label="Ingrese el PIN de revelación"
@@ -1277,7 +1285,7 @@ export default function ResultadosPublicoPage(_props: ResultadosPageProps) {
                     setPinInput('')
                   }
                 }}
-                disabled={pinInput !== PIN_REVELACION}
+                disabled={pinInput.length < 4}
                 className="mt-1 rounded-xl border border-gold-400/30 bg-gold-400/10 px-3 py-2 text-xs font-medium text-gold-200 transition hover:bg-gold-400/20"
               >
                 Revelar
