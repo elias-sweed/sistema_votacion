@@ -20,6 +20,11 @@ import { esVotoBlanco, IMAGEN_VOTO_BLANCO, ordenarOpciones } from '../../lib/vot
 type Candidate = Awaited<ReturnType<typeof loadActiveCandidates>>[number]
 type Step = 'dni' | 'candidates' | 'confirm' | 'success' | 'notice' | 'ambiguous' | 'already-voted'
 
+/** CONFIGURACIÓN FÁCIL - Edita estos valores para tu colegio */
+const COLEGIO_NOMBRE = 'I.E. Jimenez Pimentel'
+const ANO_ELECCION = '2026'
+const CORREO_CONTACTO = 'secretaria@iejimenezpimentel.edu.pe'
+
 type DniResult = {
   tone: 'error' | 'warning' | 'success'
   title: string
@@ -139,10 +144,12 @@ export default function VotingKioskPage() {
   const [submitting, setSubmitting] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const [aceptoPolitica, setAceptoPolitica] = useState(false)
   const enLinea = useOnlineStatus()
 
   const eleccionLista = !loading && !loadError && status?.open && candidates.length > 0
   const canStart = enLinea && eleccionLista
+  const mensajePrivacy = `En ${COLEGIO_NOMBRE}, protegemos tu privacidad. Tus datos se usan únicamente para validar tu identidad, evitar votos duplicados y garantizar la transparencia de las elecciones escolares ${ANO_ELECCION}. Tu voto es 100% secreto, no se comparte con terceros y los datos de validación se eliminan al finalizar el proceso. Contacto: ${CORREO_CONTACTO}`
 
   async function loadOptions() {
     if (!token) {
@@ -304,6 +311,10 @@ export default function VotingKioskPage() {
 
   async function submitVote() {
     if (submittingRef.current || submitting || step !== 'confirm') return
+    if (!aceptoPolitica) {
+      setMessage('Debes aceptar la Política de Seguridad y Privacidad de Datos para poder votar.')
+      return
+    }
     const candidateId = selectedCandidateId
     const dni = dniRef.current
     if (!candidateId || !dni) return
@@ -343,6 +354,55 @@ export default function VotingKioskPage() {
     setSelectedCandidateId(null)
     setMarcando(false)
     setStep('candidates')
+  }
+
+  function abrirModalPolitica() {
+    // Remover modal previo si existe
+    const modalPrevio = document.querySelector('.politica-modal')
+    if (modalPrevio) modalPrevio.remove()
+
+    // Crear y mostrar el modal de política de privacidad
+    const modal = document.createElement('div')
+    modal.className = 'politica-modal fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xl focus:outline-none focus:bg-black/80 focus:ring-2 focus:ring-black/40'
+    modal.setAttribute('aria-modal', 'dialog')
+    modal.setAttribute('role', 'dialog')
+    modal.innerHTML = `
+      <div className="relative max-w-lg mx-4 m-6 rounded-2xl bg-navy-950 p-6 backdrop-blur-xl">
+        <button
+          type="button"
+          className="absolute right-4 top-4 text-slate-400 hover:text-white focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2"
+          aria-label="Cerrar modal"
+          onClick={() => modal.remove()}
+        >
+          <span aria-hidden="true" className="text-2xl">×</span>
+        </button>
+        <h2 className="text-xl font-bold text-white mb-6">Política de Seguridad y Privacidad de Datos</h2>
+        <div className="space-y-6 text-slate-300">
+          <h3 className="text-base font-semibold text-gold-300 mb-3">Responsable del tratamiento</h3>
+          <p>{COLEGIO_NOMBRE}</p>
+          <p>Av. ..., Urbanización ..., {CIUDAD}</p>
+
+          <h3 className="text-base font-semibold text-gold-300 mb-3">Datos recopilados y finalidad</h3>
+          <ul className="list-disc list-inside space-y-2">
+            <li>DNI: Para validar la identidad del estudiante y evitar votos duplicados.</li>
+            <li>Código de elección: Para identificar la mesa y elección asociada.</li>
+          </ul>
+
+          <h3 className="text-base font-semibold text-gold-300 mb-3">Secreto del voto y seguridad técnica</h3>
+          <p>El voto es 100% anónimo. No se asocia el DNI con el voto en la base de datos. Los votos se cuentan mediante agregados RPC seguros. No se exponen datos individuales a anon usuarios.</p>
+
+          <h3 className="text-base font-semibold text-gold-300 mb-3">Consentimiento parental</h3>
+          <p>Los estudiantes menores de edad requieren la autorización escrita de padres, madres o apoderados para participar en la votación escolar. El checkbox confirma este consentimiento.</p>
+
+          <h3 className="text-base font-semibold text-gold-300 mb-3">Conservación y eliminación de datos</h3>
+          <p>Los datos de validación (DNI) se eliminan al finalizar el proceso de votación. Los resultados agregados se conservan según la política de la institución.</p>
+
+          <h3 className="text-base font-semibold text-gold-300 mb-3">Contacto</h3>
+          <p>Para dudas o consultas sobre el tratamiento de datos, contacta a: {CORREO_CONTACTO}</p>
+        </div>
+      </div>
+    `
+    document.body.appendChild(modal)
   }
 
   function resetFlow() {
@@ -641,6 +701,27 @@ export default function VotingKioskPage() {
               )}
             </div>
           )}
+
+          {step === 'dni' && eleccionLista && ((
+            <div className="mb-6 rounded-2xl border border-gold-300/20 bg-gold-400/10 p-5 backdrop-blur-md">
+              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gold-300/80">Protección de datos</p>
+              <p className="mt-2 text-sm text-white">{mensajePrivacy}</p>
+              <div className="mt-4">
+                <input
+                  type="checkbox"
+                  id="politica-checkbox"
+                  checked={aceptoPolitica}
+                  onChange={(e) => setAceptoPolitica(e.target.checked)}
+                  className="rounded border-white/10 bg-white/5 text-slate-200 hover:bg-white/[0.04] cursor-pointer"
+                  disabled={false}
+                />
+                <label htmlFor="politica-checkbox" className="ml-2 text-sm text-slate-300 cursor-pointer">
+                  He leído y acepto la <a href="javascript:void(0)" onClick={abrirModalPolitica} className="text-gold-200 font-medium">Política de Seguridad y Privacidad de Datos</a>, y cuento con la autorización de mi padre, madre o apoderado.
+                </label>
+              </div>
+              <p className="mt-3 text-xs text-slate-400">En {COLEGIO_NOMBRE}, protegemos tu privacidad. Tus datos se usan únicamente para validar tu identidad, evitar votos duplicados y garantizar la transparencia de las elecciones escolares {ANO_ELECCION}. Tu voto es 100% secreto, no se comparte con terceros y los datos de validación se eliminan al finalizar el proceso.</p>
+            </div>
+          ))}
 
           {step === 'success' && (
             <div className="py-8 text-center" aria-live="polite">
